@@ -93,6 +93,14 @@
                             Style="{StaticResource SuccessButtonStyle}"
                             Command="{Binding LaunchGameCommand}"
                             Margin="0,0,8,6"/>
+                    <Button Content="🧩 Extract text from assets"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding ExtractAssetsCommand}"
+                            Margin="0,0,8,6"/>
+                    <Button Content="🧹 Batch trim"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding BatchTrimCommand}"
+                            Margin="0,0,8,6"/>
                     <Button Content="▶ Auto-translate untranslated"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Command="{Binding AutoTranslateCommand}"
@@ -162,6 +170,14 @@
                 <DataGridTextColumn Header="Монгол"
                                     Binding="{Binding Mongolian, UpdateSourceTrigger=PropertyChanged}"
                                     Width="2*"/>
+                <DataGridTextColumn Header="Tag"
+                                    Binding="{Binding Tag}"
+                                    Width="110"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Context / file"
+                                    Binding="{Binding Context}"
+                                    Width="150"
+                                    IsReadOnly="True"/>
                 <DataGridTextColumn Header="Grammar / Дүрэм"
                                     Binding="{Binding Issue}"
                                     IsReadOnly="True"

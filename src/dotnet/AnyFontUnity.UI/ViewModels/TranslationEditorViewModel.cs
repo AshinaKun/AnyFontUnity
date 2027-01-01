@@ -15,6 +15,20 @@ public sealed class TranslationRowViewModel : ObservableObject
     private string _source = string.Empty;
     private string _mongolian = string.Empty;
     private string _issue = string.Empty;
+    private string _context = string.Empty;
+    private string _tag = string.Empty;
+
+    public string Context
+    {
+        get => _context;
+        set => SetProperty(ref _context, value);
+    }
+
+    public string Tag
+    {
+        get => _tag;
+        set => SetProperty(ref _tag, value);
+    }
 
     public string Source
     {
@@ -121,6 +135,8 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand ToggleWatchCommand { get; }
     public ICommand OneClickSetupCommand { get; }
     public ICommand LaunchGameCommand { get; }
+    public ICommand ExtractAssetsCommand { get; }
+    public ICommand BatchTrimCommand { get; }
 
     private string _gameInfo = "No game selected yet. Click One-Click Setup and pick the game .exe.";
     private string _gameExePath = string.Empty;
@@ -160,6 +176,8 @@ public sealed class TranslationEditorViewModel : ObservableObject
         _watchTimer.Tick += async (_, _) => await WatchTickAsync();
         OneClickSetupCommand = new RelayCommand(OneClickSetup);
         LaunchGameCommand = new RelayCommand(LaunchGame);
+        ExtractAssetsCommand = new RelayCommand(ExtractAssets);
+        BatchTrimCommand = new RelayCommand(BatchTrim);
         _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _autoSaveTimer.Tick += (_, _) =>
         {
@@ -267,6 +285,124 @@ public sealed class TranslationEditorViewModel : ObservableObject
         {
             Status = $"One-click setup failed: {ex.Message}";
         }
+    }
+
+    // Translator++-style safety tag: identifiers/paths/code must not be translated.
+    private static bool LooksUnsafe(string text)
+    {
+        string t = text.Trim();
+        if (t.Contains("\\") || t.Contains("://") || t.EndsWith(".png") || t.EndsWith(".dll")
+            || t.EndsWith(".asset") || t.EndsWith(".prefab")) return true;
+        if (!t.Contains(' ') && (t.Contains('_') || t.Contains('.') || t.Contains('/'))) return true;
+        if (t.All(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '-' or '/')
+            && t.Any(char.IsUpper) && t.Any(char.IsLower) && !t.Contains(' ')
+            && t.Length > 3 && char.IsUpper(t[0])) return true; // CamelCase identifier
+        return false;
+    }
+
+    /// <summary>
+    /// Deep asset extraction (Translator++ Unity Parser style, our own code):
+    /// scans StreamingAssets text files and string-scans .assets/bundles,
+    /// adds candidate rows with source-file context and safety tags,
+    /// applies translation memory exact matches.
+    /// </summary>
+    private void ExtractAssets()
+    {
+        string gameDir = !string.IsNullOrWhiteSpace(_gameExePath)
+            ? Path.GetDirectoryName(_gameExePath) ?? string.Empty
+            : Path.GetDirectoryName(Path.GetDirectoryName(FilePath) ?? string.Empty) ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(gameDir) || !Directory.Exists(gameDir))
+        {
+            Status = "Pick the game first with One-Click Setup, then Extract.";
+            return;
+        }
+        try
+        {
+            var existing = new HashSet<string>(Rows.Select(r => r.Source), StringComparer.OrdinalIgnoreCase);
+            var memory = Rows.Where(r => r.Mongolian.Trim().Length > 0)
+                .GroupBy(r => r.Source, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First().Mongolian, StringComparer.OrdinalIgnoreCase);
+            int added = 0, unsafeCount = 0, memoryHits = 0;
+            void AddCandidate(string text, string context)
+            {
+                text = text.Trim();
+                if (text.Length < 3 || text.Length > 400) return;
+                if (!text.Any(char.IsLetter)) return;
+                if (text.Any(c => c >= '\u0400' && c <= '\u04FF')) return; // already Cyrillic
+                if (!existing.Add(text)) return;
+                bool danger = LooksUnsafe(text);
+                if (danger) unsafeCount++;
+                string mongolian = string.Empty;
+                if (memory.TryGetValue(text, out string? hit)) { mongolian = hit; memoryHits++; }
+                Rows.Add(new TranslationRowViewModel
+                {
+                    Source = text,
+                    Mongolian = mongolian,
+                    Context = context,
+                    Tag = danger ? "🔴 safety" : (mongolian.Length > 0 ? "🧠 memory" : "🆕 extracted"),
+                });
+                added++;
+            }
+            string dataDir = Directory.EnumerateDirectories(gameDir, "*_Data").FirstOrDefault() ?? gameDir;
+            string streaming = Path.Combine(dataDir, "StreamingAssets");
+            if (Directory.Exists(streaming))
+            {
+                foreach (string file in Directory.EnumerateFiles(streaming, "*", SearchOption.AllDirectories))
+                {
+                    string ext = Path.GetExtension(file).ToLowerInvariant();
+                    if (ext is not (".json" or ".csv" or ".tsv" or ".xml" or ".txt" or ".yaml" or ".yml" or ".md")) continue;
+                    if (new FileInfo(file).Length > 8 * 1024 * 1024) continue;
+                    string content = File.ReadAllText(file);
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(content, "\"([^\"]{3,400})\""))
+                    {
+                        AddCandidate(m.Groups[1].Value, Path.GetFileName(file));
+                        if (added > 20000) break;
+                    }
+                }
+            }
+            foreach (string file in Directory.EnumerateFiles(dataDir, "*", SearchOption.TopDirectoryOnly))
+            {
+                string name = Path.GetFileName(file);
+                if (!(name.EndsWith(".assets") || name.StartsWith("sharedassets") || name.StartsWith("level"))) continue;
+                if (new FileInfo(file).Length > 256L * 1024 * 1024) continue;
+                byte[] bytes = File.ReadAllBytes(file);
+                var sb = new System.Text.StringBuilder();
+                foreach (byte b in bytes)
+                {
+                    if (b >= 32 && b < 127) sb.Append((char)b);
+                    else
+                    {
+                        if (sb.Length >= 4)
+                        {
+                            string candidate = sb.ToString();
+                            if (candidate.Contains(' ') || candidate.EndsWith('.') || candidate.EndsWith('!'))
+                                AddCandidate(candidate, name);
+                        }
+                        sb.Clear();
+                    }
+                    if (added > 20000) break;
+                }
+            }
+            HookRowAutoSave();
+            RefreshSummary();
+            Status = $"Extracted {added} candidate strings ({unsafeCount} 🔴 safety-tagged, {memoryHits} filled from translation memory). Review, then Auto-translate.";
+        }
+        catch (Exception ex)
+        {
+            Status = $"Extract failed: {ex.Message}";
+        }
+    }
+
+    private void BatchTrim()
+    {
+        int changed = 0;
+        foreach (TranslationRowViewModel row in Rows)
+        {
+            string trimmed = System.Text.RegularExpressions.Regex.Replace(row.Mongolian.Trim(), "\\s+", " ");
+            if (trimmed != row.Mongolian) { row.Mongolian = trimmed; changed++; }
+        }
+        Status = $"Batch trim done: {changed} row(s) cleaned.";
     }
 
     private void LaunchGame()
