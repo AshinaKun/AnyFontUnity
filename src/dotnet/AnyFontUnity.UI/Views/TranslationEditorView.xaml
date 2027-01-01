@@ -85,15 +85,15 @@
                            Margin="0,4,0,10"
                            TextWrapping="Wrap"/>
                 <WrapPanel>
-                    <Button Content="1️⃣ Pick game (One-Click Setup)"
+                    <Button Content="1. Pick game (One-Click Setup)"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Command="{Binding OneClickSetupCommand}"
                             Margin="0,0,8,6"/>
-                    <Button Content="4️⃣ Launch Game"
+                    <Button Content="4. Launch Game"
                             Style="{StaticResource SuccessButtonStyle}"
                             Command="{Binding LaunchGameCommand}"
                             Margin="0,0,8,6"/>
-                    <Button Content="2️⃣ Extract text from assets"
+                    <Button Content="2. Extract text from assets"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Command="{Binding ExtractAssetsCommand}"
                             Margin="0,0,8,6"/>
@@ -101,11 +101,11 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Command="{Binding BatchTrimCommand}"
                             Margin="0,0,8,6"/>
-                    <Button Content="3️⃣ Smart Engine translate"
+                    <Button Content="3. Smart Engine translate"
                             Style="{StaticResource SuccessButtonStyle}"
                             Command="{Binding SmartTranslateCommand}"
                             Margin="0,0,8,6"/>
-                    <Button Content="3️⃣ Qwen4 Local AI (auto-download, no API)"
+                    <Button Content="3. Qwen4 Local AI (auto-download, no API)"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Command="{Binding LocalAiTranslateCommand}"
                             Margin="0,0,8,6"/>

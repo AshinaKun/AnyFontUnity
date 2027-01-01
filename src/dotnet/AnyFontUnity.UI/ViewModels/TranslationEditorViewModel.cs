@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows.Threading;
+using System.Windows.Data;
 
 namespace AnyFontUnity.UI.ViewModels;
 
@@ -212,6 +213,7 @@ public sealed class TranslationEditorViewModel : ObservableObject
         AutoTranslateCommand = new RelayCommand(() => _ = AutoTranslateRowsAsync());
         ToggleWatchCommand = new RelayCommand(ToggleWatch);
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        BindingOperations.EnableCollectionSynchronization(Rows, new object());
         _watchTimer.Tick += async (_, _) => await WatchTickAsync();
         OneClickSetupCommand = new RelayCommand(async () => await OneClickSetupAsync());
         LaunchGameCommand = new RelayCommand(LaunchGame);
