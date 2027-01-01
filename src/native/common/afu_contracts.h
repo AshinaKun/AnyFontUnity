@@ -29,6 +29,7 @@ struct GlobalOptionsConfig {
     bool enable_textcore = true;
     bool enable_legacy_ui = true;
     bool enable_translation = true;
+    bool enable_auto_translate = true;
     bool collect_untranslated = true;
     int tmp_sampling_size = 90;
     int tmp_padding = 9;

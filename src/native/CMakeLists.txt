@@ -61,7 +61,7 @@ target_include_directories(afu_common PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/common"
     "${THIRD_PARTY_DIR}"
 )
-target_link_libraries(afu_common PUBLIC windowscodecs ole32)
+target_link_libraries(afu_common PUBLIC windowscodecs ole32 wininet)
 if(MSVC)
     target_compile_options(afu_common PRIVATE /W4 /utf-8)
 endif()

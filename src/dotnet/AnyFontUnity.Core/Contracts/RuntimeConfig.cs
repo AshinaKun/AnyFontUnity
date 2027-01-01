@@ -76,6 +76,9 @@ public sealed class GlobalOptionsConfig
     [JsonPropertyName("enable_translation")]
     public bool EnableTranslation { get; set; } = true;
 
+    [JsonPropertyName("enable_auto_translate")]
+    public bool EnableAutoTranslate { get; set; } = true;
+
     [JsonPropertyName("collect_untranslated")]
     public bool CollectUntranslated { get; set; } = true;
 

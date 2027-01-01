@@ -131,6 +131,17 @@ AnyFontUnity.Cli check-mn --dict translation-mn.csv --fix    # auto-correct
   game runs reloads it within a second; **F9** toggles translation
   on/off in-game for EN/MN comparison.
 
+### 8. In-game auto-translation (XUnity.AutoTranslator-style)
+Unknown English strings are machine-translated inside the game:
+queued, debounced 1s until stable (typewriter dialogue), sent one at
+a time to Google Translate (en -> mn), grammar auto-fixed, cached
+into `translation-mn.csv`, and applied to the waiting text component.
+Spam prevention: dedupe, 8000/session cap, pause after 5 failures.
+Hotkeys: **F9** or **Alt+T** toggle EN/MN, **Alt+R** reload dictionary.
+Disable with `"enable_auto_translate": false` in config global_options.
+Note: auto-translation sends game text to Google; dictionary/pattern
+hits never leave the machine.
+
 ## How to translate a Unity game into Mongolian with this build
 
 1. Build on Windows (see below) and run `AnyFontUnity.exe`.

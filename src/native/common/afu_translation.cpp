@@ -1,6 +1,7 @@
 #include "afu_translation.h"
 
 #include <windows.h>
+#include <wininet.h>
 
 #include <cctype>
 #include <cstdio>
@@ -442,6 +443,103 @@ unsigned long long FileWriteTime(const std::wstring& path) {
            data.ftLastWriteTime.dwLowDateTime;
 }
 
+
+// ---- In-game auto-translation (XUnity.AutoTranslator-style) --------------
+// Unknown strings are queued, debounced until stable for 1s (typewriter
+// dialogue), machine-translated one at a time via Google Translate
+// (en -> mn), grammar auto-fixed, cached into translation-mn.csv and
+// added to the live dictionary. Spam prevention mirrors XUnity:
+// dedupe, single request in flight, session cap, failure shutdown.
+std::string UrlEncode(const std::string& s) {
+    static const char* hex = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : s) {
+        if (std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
+            out += static_cast<char>(c);
+        } else {
+            out += '%';
+            out += hex[c >> 4];
+            out += hex[c & 0xF];
+        }
+    }
+    return out;
+}
+
+std::string HttpGetUtf8(const std::wstring& url) {
+    std::string result;
+    HINTERNET session = InternetOpenW(L"AnyFontUnity-Mongolian/1.0",
+                                      INTERNET_OPEN_TYPE_PRECONFIG, nullptr, nullptr, 0);
+    if (!session) return result;
+    DWORD timeout = 15000;
+    InternetSetOptionW(session, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
+    InternetSetOptionW(session, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
+    HINTERNET request = InternetOpenUrlW(session, url.c_str(), nullptr, 0,
+                                         INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE, 0);
+    if (request) {
+        char buffer[8192];
+        DWORD read = 0;
+        while (InternetReadFile(request, buffer, sizeof(buffer), &read) && read > 0) {
+            result.append(buffer, read);
+            if (result.size() > 1024 * 1024) break;
+        }
+        InternetCloseHandle(request);
+    }
+    InternetCloseHandle(session);
+    return result;
+}
+
+// Parses Google translate_a/single JSON: [[["translated","source",...],...],...]
+std::string ParseGoogleTranslation(const std::string& json) {
+    std::string out;
+    size_t pos = 0;
+    int depth = 0;
+    while (pos < json.size()) {
+        char c = json[pos];
+        if (c == '[') { ++depth; ++pos; continue; }
+        if (c == ']') {
+            --depth; ++pos;
+            if (depth < 2) break;
+            continue;
+        }
+        if (c == '"' && depth == 3) {
+            std::string value;
+            if (!ParseJsonString(json, pos, value)) break;
+            out += value;
+            // Skip the rest of this segment (source text etc.).
+            int segDepth = depth;
+            while (pos < json.size()) {
+                if (json[pos] == '"') {
+                    std::string skip;
+                    if (!ParseJsonString(json, pos, skip)) break;
+                    continue;
+                }
+                if (json[pos] == '[') ++segDepth;
+                if (json[pos] == ']') {
+                    --segDepth;
+                    ++pos;
+                    if (segDepth < 3) { depth = segDepth; break; }
+                    continue;
+                }
+                ++pos;
+            }
+            continue;
+        }
+        ++pos;
+    }
+    return Trim(out);
+}
+
+std::string CsvEscapeField(const std::string& s) {
+    if (s.find_first_of(",\"\n\r") == std::string::npos) return s;
+    std::string out = "\"";
+    for (char c : s) {
+        if (c == '"') out += "\"\"";
+        else if (c != '\n' && c != '\r') out += c;
+    }
+    out += '"';
+    return out;
+}
+
 } // namespace
 
 std::string TranslationDictionary::NormalizeKey(const std::string& utf8Text) {
@@ -590,8 +688,10 @@ int TranslationDictionary::LoadJsonFile(const std::wstring& path) {
 }
 
 void TranslationDictionary::Initialize(const std::wstring& gameDirW, bool enabled,
-                                       bool collectUntranslated, Logger* logger) {
+                                       bool collectUntranslated, Logger* logger,
+                                       bool autoTranslate) {
     enabled_ = enabled;
+    autoTranslate_ = autoTranslate;
     collectUntranslated_ = collectUntranslated;
     logger_ = logger;
     entries_.clear();
@@ -626,7 +726,102 @@ void TranslationDictionary::Initialize(const std::wstring& gameDirW, bool enable
                 " entries (" + std::to_string(builtIn) + " built-in" +
                 (csvCount >= 0 ? ", " + std::to_string(csvCount) + " from translation-mn.csv" : "") +
                 (jsonCount >= 0 ? ", " + std::to_string(jsonCount) + " from translation-mn.json" : "") +
-                "), collect untranslated=" + (collectUntranslated_ ? "ON" : "OFF") + ".");
+                "), collect untranslated=" + (collectUntranslated_ ? "ON" : "OFF") +
+                ", auto-translate=" + (autoTranslate_ ? "ON" : "OFF") + ".");
+    }
+    if (autoTranslate_ && !autoThread_.joinable()) {
+        autoStop_ = false;
+        autoThread_ = std::thread(&TranslationDictionary::AutoTranslateWorker, this);
+        autoThread_.detach();
+    }
+}
+
+void TranslationDictionary::QueueAutoTranslate(const std::string& source) {
+    if (!autoTranslate_ || source.size() < 2 || source.size() > 500) return;
+    // Skip strings that are already Mongolian/Cyrillic or pure symbols.
+    bool hasLatin = false;
+    for (unsigned char c : source) {
+        if (c == 0xD0 || c == 0xD1) return;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) hasLatin = true;
+    }
+    if (!hasLatin) return;
+    std::lock_guard<std::mutex> lock(autoMutex_);
+    if (autoSessionCount_ > 8000 || autoFailStreak_ >= 5) return;
+    std::string key = NormalizeKey(source);
+    unsigned long long now = GetTickCount64();
+    for (auto& item : autoQueue_) {
+        if (NormalizeKey(item.first) == key) {
+            item.second = now; // still changing (typewriter): reset debounce
+            return;
+        }
+    }
+    if (!autoQueued_.insert(key).second) return;
+    if (autoQueue_.size() > 4000) return;
+    autoQueue_.push_back({Trim(source), now});
+    autoCv_.notify_one();
+}
+
+std::vector<std::pair<std::string, std::string>> TranslationDictionary::PollAutoTranslated() {
+    std::lock_guard<std::mutex> lock(autoMutex_);
+    std::vector<std::pair<std::string, std::string>> out;
+    out.swap(autoCompleted_);
+    return out;
+}
+
+void TranslationDictionary::AutoTranslateWorker() {
+    while (!autoStop_) {
+        std::string source;
+        {
+            std::unique_lock<std::mutex> lock(autoMutex_);
+            autoCv_.wait_for(lock, std::chrono::milliseconds(250), [&] {
+                return autoStop_.load() || !autoQueue_.empty();
+            });
+            if (autoStop_) return;
+            unsigned long long now = GetTickCount64();
+            for (auto it = autoQueue_.begin(); it != autoQueue_.end(); ++it) {
+                if (now - it->second >= 1000) { // stable for 1s
+                    source = it->first;
+                    autoQueue_.erase(it);
+                    break;
+                }
+            }
+            if (source.empty()) continue;
+            ++autoSessionCount_;
+        }
+        std::string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=mn&dt=t&q="
+                          + UrlEncode(source);
+        std::wstring wurl(url.begin(), url.end());
+        std::string json = HttpGetUtf8(wurl);
+        std::string translated = json.empty() ? std::string() : ParseGoogleTranslation(json);
+        if (translated.empty() || NormalizeKey(translated) == NormalizeKey(source)) {
+            std::lock_guard<std::mutex> lock(autoMutex_);
+            ++autoFailStreak_;
+            if (autoFailStreak_ == 5 && logger_) {
+                logger_->Info("TRANSLATE_MN", "Auto-translate paused after 5 failed requests (endpoint unreachable?).");
+            }
+            continue;
+        }
+        translated = AutoFixCommonErrors(translated);
+        {
+            std::lock_guard<std::mutex> lock(autoMutex_);
+            autoFailStreak_ = 0;
+            autoCompleted_.push_back({source, translated});
+        }
+        AddEntry(source, translated);
+        // Cache to translation-mn.csv so it is instant next session.
+        std::wstring csvPath = gameDirW_ + L"\\" + kGameSubdirNameW + L"\\translation-mn.csv";
+        HANDLE h = CreateFileW(csvPath.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ,
+                               nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) {
+            std::string line = CsvEscapeField(source) + "," + CsvEscapeField(translated) + ",auto\r\n";
+            DWORD written = 0;
+            WriteFile(h, line.data(), static_cast<DWORD>(line.size()), &written, nullptr);
+            CloseHandle(h);
+            csvWriteTime_ = FileWriteTime(csvPath); // our own write: no hot-reload needed
+        }
+        if (logger_) {
+            logger_->Info("TRANSLATE_MN", "Auto-translated: " + source + " -> " + translated);
+        }
     }
 }
 
@@ -646,6 +841,19 @@ bool TranslationDictionary::Translate(const std::string& utf8Text, std::string& 
         }
     }
     f9WasDown = f9Down;
+    static bool altTWasDown = false;
+    bool altTDown = (GetAsyncKeyState(VK_MENU) & 0x8000) && (GetAsyncKeyState('T') & 0x8000);
+    if (altTDown && !altTWasDown) {
+        toggledOff_ = !toggledOff_;
+        if (logger_) logger_->Info("TRANSLATE_MN", toggledOff_ ? "Translation toggled OFF (Alt+T)." : "Translation toggled ON (Alt+T).");
+    }
+    altTWasDown = altTDown;
+    static bool altRWasDown = false;
+    bool altRDown = (GetAsyncKeyState(VK_MENU) & 0x8000) && (GetAsyncKeyState('R') & 0x8000);
+    if (altRDown && !altRWasDown) {
+        ReloadUserDictionaries();
+    }
+    altRWasDown = altRDown;
     if (toggledOff_) {
         return false;
     }
@@ -661,6 +869,7 @@ bool TranslationDictionary::Translate(const std::string& utf8Text, std::string& 
         translated = it->second;
     } else if (!TryPatternTranslate(core, translated)) {
         MaybeCollectUntranslated(Trim(core));
+        QueueAutoTranslate(Trim(core));
         return false;
     }
     std::string result = prefix + translated + suffix;

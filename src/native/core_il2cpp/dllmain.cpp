@@ -132,20 +132,67 @@ void TranslateExistingText(void* __this, void* getMethod, SetterMethod_t setter)
     }
 }
 
+
+// Pending auto-translations: components waiting for machine translation.
+// Flushed on the game thread whenever any text setter runs.
+struct PendingTranslation {
+    void* component;
+    SetterMethod_t setter;
+    std::string source;
+};
+std::vector<PendingTranslation> g_pendingTranslations;
+
+void FlushAutoTranslated() {
+    auto completed = g_translation.PollAutoTranslated();
+    if (completed.empty() || g_pendingTranslations.empty()) return;
+    std::vector<PendingTranslation> remaining;
+    for (auto& pending : g_pendingTranslations) {
+        bool applied = false;
+        for (auto& done : completed) {
+            if (afu::TranslationDictionary::NormalizeKey(done.first) ==
+                afu::TranslationDictionary::NormalizeKey(pending.source)) {
+                void* created = g_api.NewStringUtf8(done.second);
+                if (created && pending.setter) {
+                    t_inTranslation = true;
+                    pending.setter(pending.component, created, nullptr);
+                    t_inTranslation = false;
+                    applied = true;
+                }
+                break;
+            }
+        }
+        if (!applied && g_pendingTranslations.size() < 2000) remaining.push_back(pending);
+    }
+    g_pendingTranslations.swap(remaining);
+}
+
+void* TranslateForComponent(void* __this, SetterMethod_t setter, void* value) {
+    FlushAutoTranslated();
+    void* translated = TranslateStringValue(value);
+    if (translated == value && value && __this && setter && g_translation.AutoTranslateEnabled()) {
+        std::string utf8 = g_api.ReadIl2CppStringUtf8(value);
+        if (utf8.size() >= 2 && utf8.size() <= 500 &&
+            g_pendingTranslations.size() < 2000) {
+            g_pendingTranslations.push_back({__this, setter, utf8});
+        }
+    }
+    return translated;
+}
+
 void hkTmpSetText(void* __this, void* value, void* method_info) {
-    if (oTmpSetText) oTmpSetText(__this, TranslateStringValue(value), method_info);
+    if (oTmpSetText) oTmpSetText(__this, TranslateForComponent(__this, oTmpSetText, value), method_info);
 }
 
 void hkUiTextSetText(void* __this, void* value, void* method_info) {
-    if (oUiTextSetText) oUiTextSetText(__this, TranslateStringValue(value), method_info);
+    if (oUiTextSetText) oUiTextSetText(__this, TranslateForComponent(__this, oUiTextSetText, value), method_info);
 }
 
 void hkUiLabelSetText(void* __this, void* value, void* method_info) {
-    if (oUiLabelSetText) oUiLabelSetText(__this, TranslateStringValue(value), method_info);
+    if (oUiLabelSetText) oUiLabelSetText(__this, TranslateForComponent(__this, oUiLabelSetText, value), method_info);
 }
 
 void hkTextElementSetText(void* __this, void* value, void* method_info) {
-    if (oTextElementSetText) oTextElementSetText(__this, TranslateStringValue(value), method_info);
+    if (oTextElementSetText) oTextElementSetText(__this, TranslateForComponent(__this, oTextElementSetText, value), method_info);
 }
 
 void HandleTmpComponentLifecycle(void* __this, bool allowForceMeshUpdate, const char* hookTag) {
@@ -832,7 +879,8 @@ extern "C" __declspec(dllexport) int __cdecl AFU_InitializeCore(const wchar_t* g
     afu::LogLevel level = hasConfig ? afu::ParseLogLevel(g_config.logging.level) : afu::LogLevel::Info;
     g_logger.Init(logPath, level, enabled, true);
     g_translation.Initialize(g_gameDirW, g_config.global_options.enable_translation,
-                             g_config.global_options.collect_untranslated, &g_logger);
+                             g_config.global_options.collect_untranslated, &g_logger,
+                             g_config.global_options.enable_auto_translate);
     g_logger.Info("CORE_IL2CPP", std::string("Handshake OK | arch=") + afu::GetArchName() + " | mode=" + g_config.mode + " | gameDir=" + afu::WideToUtf8(g_gameDirW));
 
     if (afu::RegisterVirtualOsFontsFromGame(g_gameDirW, g_config, &g_logger) > 0) {
