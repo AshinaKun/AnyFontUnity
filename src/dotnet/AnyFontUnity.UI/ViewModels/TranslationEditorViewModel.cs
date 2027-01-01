@@ -415,15 +415,22 @@ public sealed class TranslationEditorViewModel : ObservableObject
                 string prompt = "Translate this game text from English to Mongolian (Cyrillic). " +
                     "Keep placeholders like ⟦0⟧, {0}, %s and tags unchanged. " +
                     "Reply with ONLY the Mongolian translation, no explanation:\n" + text;
-                var payload = new { model = "qwen2.5", prompt, stream = false };
-                using var content = new StringContent(
-                    JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
-                using HttpResponseMessage response = await http.PostAsync(
-                    "http://localhost:11434/api/generate", content);
-                if (!response.IsSuccessStatusCode) return null;
-                string json = await response.Content.ReadAsStringAsync();
-                using JsonDocument doc = JsonDocument.Parse(json);
-                return doc.RootElement.GetProperty("response").GetString()?.Trim();
+                // Qwen4-35B-A3B (35B MoE, 3B active, 1M context) via
+                // Ollama's Hugging Face pull; falls back to qwen2.5.
+                foreach (string model in new[] { "hf.co/Qwen/Qwen4-35B-A3B", "qwen4:35b-a3b", "qwen2.5" })
+                {
+                    var payload = new { model, prompt, stream = false };
+                    using var content = new StringContent(
+                        JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
+                    using HttpResponseMessage response = await http.PostAsync(
+                        "http://localhost:11434/api/generate", content);
+                    if (!response.IsSuccessStatusCode) continue;
+                    string json = await response.Content.ReadAsStringAsync();
+                    using JsonDocument doc = JsonDocument.Parse(json);
+                    string? answer = doc.RootElement.GetProperty("response").GetString()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(answer)) return answer;
+                }
+                return null;
             }
             : async text =>
             {
