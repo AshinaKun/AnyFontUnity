@@ -118,6 +118,32 @@ if ($LASTEXITCODE -ne 0) {
     Fail "translate-mn smoke test failed with exit code $LASTEXITCODE."
 }
 
+# --- Build the Windows installer (Inno Setup), when available ---
+Write-Host ""
+Write-Host "=== Building installer (AnyFontUnity-Mongolian-Setup.exe) ===" -ForegroundColor Cyan
+$iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue
+if (-not $iscc) {
+    foreach ($candidate in @(
+        "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+        "C:\Program Files\Inno Setup 6\ISCC.exe")) {
+        if (Test-Path $candidate) { $iscc = Get-Item $candidate; break }
+    }
+}
+if ($iscc) {
+    $isccPath = if ($iscc.Source) { $iscc.Source } else { $iscc.FullName }
+    & $isccPath (Join-Path $Root "installer\AnyFontUnity-Mongolian.iss")
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Inno Setup failed with exit code $LASTEXITCODE."
+    }
+    $setup = Join-Path $Root "dist\AnyFontUnity-Mongolian-Setup.exe"
+    if (-not (Test-Path $setup)) {
+        Fail "Installer was not produced at $setup"
+    }
+    Write-Host "[OK] Installer: $setup" -ForegroundColor Green
+} else {
+    Write-Host "[SKIP] Inno Setup not found; installer not built (ZIP still available)." -ForegroundColor Yellow
+}
+
 Write-Host ""
 Write-Host "=== BUILD SUCCEEDED ===" -ForegroundColor Green
 Write-Host "Run the app:   $dist\AnyFontUnity.exe"
