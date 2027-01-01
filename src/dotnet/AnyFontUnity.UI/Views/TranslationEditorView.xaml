@@ -105,6 +105,10 @@
                             Style="{StaticResource SuccessButtonStyle}"
                             Command="{Binding SmartTranslateCommand}"
                             Margin="0,0,8,6"/>
+                    <Button Content="🦙 Smart + Local AI (Ollama, no API)"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding LocalAiTranslateCommand}"
+                            Margin="0,0,8,6"/>
                     <Button Content="▶ Auto-translate untranslated"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Command="{Binding AutoTranslateCommand}"

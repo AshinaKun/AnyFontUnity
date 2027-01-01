@@ -138,6 +138,7 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand ExtractAssetsCommand { get; }
     public ICommand BatchTrimCommand { get; }
     public ICommand SmartTranslateCommand { get; }
+    public ICommand LocalAiTranslateCommand { get; }
 
     private string _gameInfo = "No game selected yet. Click One-Click Setup and pick the game .exe.";
     private string _gameExePath = string.Empty;
@@ -180,6 +181,7 @@ public sealed class TranslationEditorViewModel : ObservableObject
         ExtractAssetsCommand = new RelayCommand(ExtractAssets);
         BatchTrimCommand = new RelayCommand(BatchTrim);
         SmartTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync());
+        LocalAiTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync(useLocalAi: true));
         _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _autoSaveTimer.Tick += (_, _) =>
         {
@@ -398,21 +400,42 @@ public sealed class TranslationEditorViewModel : ObservableObject
 
     /// <summary>Our own Mongolian Smart Engine: memory/glossary/patterns
     /// first, protected MT fallback, grammar post-edit, confidence tags.</summary>
-    private async Task SmartTranslateAsync()
+    private async Task SmartTranslateAsync(bool useLocalAi = false)
     {
         var userEntries = Rows
             .Where(r => r.Mongolian.Trim().Length > 0)
             .Select(r => new TranslationEntry(r.Source, r.Mongolian));
-        var engine = new MongolianSmartEngine(userEntries, async text =>
-        {
-            using var http = new HttpClient();
-            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=mn&dt=t&q="
-                         + Uri.EscapeDataString(text);
-            string json = await http.GetStringAsync(url);
-            using JsonDocument doc = JsonDocument.Parse(json);
-            return string.Concat(doc.RootElement[0].EnumerateArray()
-                .Select(seg => seg[0].GetString() ?? string.Empty));
-        });
+        // Raw MT provider: Google free, or local uncensored AI via Ollama
+        // (Qwen/Llama/Gemma/Mistral on your own PC, no API key, no censor,
+        // any file size). Install Ollama + `ollama pull qwen2.5` once.
+        Func<string, Task<string?>> rawMt = useLocalAi
+            ? async text =>
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
+                string prompt = "Translate this game text from English to Mongolian (Cyrillic). " +
+                    "Keep placeholders like ⟦0⟧, {0}, %s and tags unchanged. " +
+                    "Reply with ONLY the Mongolian translation, no explanation:\n" + text;
+                var payload = new { model = "qwen2.5", prompt, stream = false };
+                using var content = new StringContent(
+                    JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
+                using HttpResponseMessage response = await http.PostAsync(
+                    "http://localhost:11434/api/generate", content);
+                if (!response.IsSuccessStatusCode) return null;
+                string json = await response.Content.ReadAsStringAsync();
+                using JsonDocument doc = JsonDocument.Parse(json);
+                return doc.RootElement.GetProperty("response").GetString()?.Trim();
+            }
+            : async text =>
+            {
+                using var http = new HttpClient();
+                string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=mn&dt=t&q="
+                             + Uri.EscapeDataString(text);
+                string json = await http.GetStringAsync(url);
+                using JsonDocument doc = JsonDocument.Parse(json);
+                return string.Concat(doc.RootElement[0].EnumerateArray()
+                    .Select(seg => seg[0].GetString() ?? string.Empty));
+            };
+        var engine = new MongolianSmartEngine(userEntries, rawMt);
         int done = 0, review = 0;
         foreach (TranslationRowViewModel row in Rows.Where(r => r.Mongolian.Trim().Length == 0).ToList())
         {
