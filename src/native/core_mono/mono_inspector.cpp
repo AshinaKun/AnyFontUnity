@@ -88,6 +88,7 @@ void ResolveMonoUnityMembers(const MonoApi& api, ResolvedMonoUnityMembers& out, 
         out.mTmpTextGetFont = api.FindMethod(out.klassTmpText, "get_font", 0);
         out.mTmpTextSetFont = api.FindMethod(out.klassTmpText, "set_font", 1);
         out.mTmpTextGetText = api.FindMethod(out.klassTmpText, "get_text", 0);
+        out.mTmpTextSetText = api.FindMethod(out.klassTmpText, "set_text", 1);
         out.mTmpTextGetColor = api.FindMethod(out.klassTmpText, "get_color", 0);
         out.mTmpTextGetSharedMaterial = api.FindMethod(out.klassTmpText, "get_fontSharedMaterial", 0);
         out.mTmpTextSetSharedMaterial = api.FindMethod(out.klassTmpText, "set_fontSharedMaterial", 1);
@@ -166,6 +167,8 @@ void ResolveMonoUnityMembers(const MonoApi& api, ResolvedMonoUnityMembers& out, 
     if (out.klassUiText) {
         out.mUiTextOnEnable = api.FindMethod(out.klassUiText, "OnEnable", 0);
         out.mUiTextOnPopulateMesh = api.FindMethod(out.klassUiText, "OnPopulateMesh", 1);
+        out.mUiTextGetText = api.FindMethod(out.klassUiText, "get_text", 0);
+        out.mUiTextSetText = api.FindMethod(out.klassUiText, "set_text", 1);
         out.mUiTextGetFont = api.FindMethod(out.klassUiText, "get_font", 0);
         out.mUiTextSetFont = api.FindMethod(out.klassUiText, "set_font", 1);
         out.mUiTextGetFontSize = api.FindMethod(out.klassUiText, "get_fontSize", 0);
@@ -188,6 +191,7 @@ void ResolveMonoUnityMembers(const MonoApi& api, ResolvedMonoUnityMembers& out, 
     if (out.klassTextMesh) {
         out.mTextMeshGetFont = api.FindMethod(out.klassTextMesh, "get_font", 0);
         out.mTextMeshSetFont = api.FindMethod(out.klassTextMesh, "set_font", 1);
+        out.mTextMeshGetText = api.FindMethod(out.klassTextMesh, "get_text", 0);
         out.mTextMeshSetText = api.FindMethod(out.klassTextMesh, "set_text", 1);
         out.mTextMeshGetFontSize = api.FindMethod(out.klassTextMesh, "get_fontSize", 0);
         out.mTextMeshSetFontSize = api.FindMethod(out.klassTextMesh, "set_fontSize", 1);
@@ -345,6 +349,14 @@ void ResolveMonoUnityMembers(const MonoApi& api, ResolvedMonoUnityMembers& out, 
         out.mUiLabelGetSpacingY = api.FindMethod(out.klassUiLabel, "get_spacingY", 0);
         out.mUiLabelSetSpacingY = api.FindMethod(out.klassUiLabel, "set_spacingY", 1);
         out.mUiLabelMarkAsChanged = api.FindMethod(out.klassUiLabel, "MarkAsChanged", 0);
+        out.mUiLabelGetText = api.FindMethod(out.klassUiLabel, "get_text", 0);
+        out.mUiLabelSetText = api.FindMethod(out.klassUiLabel, "set_text", 1);
+    }
+
+    out.klassTextElement = api.FindClass({"UnityEngine.UIElements"}, "TextElement");
+    if (out.klassTextElement) {
+        out.mTextElementGetText = api.FindMethod(out.klassTextElement, "get_text", 0);
+        out.mTextElementSetText = api.FindMethod(out.klassTextElement, "set_text", 1);
     }
 
     logger.Info("MONO_RESOLVER",

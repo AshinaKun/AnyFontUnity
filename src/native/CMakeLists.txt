@@ -51,6 +51,9 @@ add_library(afu_common STATIC
     common/afu_png_decoder.cpp
     common/afu_proxy_bootstrap.h
     common/afu_proxy_bootstrap.cpp
+    common/afu_translation.h
+    common/afu_translation.cpp
+    common/afu_mongolian_glossary.inc
 )
 target_include_directories(afu_common PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/common"

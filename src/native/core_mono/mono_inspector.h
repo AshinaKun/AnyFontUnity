@@ -39,6 +39,7 @@ struct ResolvedMonoUnityMembers {
     void* mTmpTextGetFont = nullptr;
     void* mTmpTextSetFont = nullptr;
     void* mTmpTextGetText = nullptr;
+    void* mTmpTextSetText = nullptr;
     void* mTmpTextGetColor = nullptr;
     void* mTmpTextGetSharedMaterial = nullptr;
     void* mTmpTextSetSharedMaterial = nullptr;
@@ -80,6 +81,8 @@ struct ResolvedMonoUnityMembers {
     void* klassUiText = nullptr;
     void* mUiTextOnEnable = nullptr;
     void* mUiTextOnPopulateMesh = nullptr;
+    void* mUiTextGetText = nullptr;
+    void* mUiTextSetText = nullptr;
     void* mUiTextGetFont = nullptr;
     void* mUiTextSetFont = nullptr;
     void* mUiTextGetFontSize = nullptr;
@@ -97,6 +100,7 @@ struct ResolvedMonoUnityMembers {
     void* klassTextMesh = nullptr;
     void* mTextMeshGetFont = nullptr;
     void* mTextMeshSetFont = nullptr;
+    void* mTextMeshGetText = nullptr;
     void* mTextMeshSetText = nullptr;
     void* mTextMeshGetFontSize = nullptr;
     void* mTextMeshSetFontSize = nullptr;
@@ -185,6 +189,12 @@ struct ResolvedMonoUnityMembers {
     void* mUiLabelGetSpacingY = nullptr;
     void* mUiLabelSetSpacingY = nullptr;
     void* mUiLabelMarkAsChanged = nullptr;
+    void* mUiLabelGetText = nullptr;
+    void* mUiLabelSetText = nullptr;
+
+    void* klassTextElement = nullptr;
+    void* mTextElementGetText = nullptr;
+    void* mTextElementSetText = nullptr;
 };
 
 class MonoRuntimeInspector {

@@ -68,6 +68,27 @@ AnyFontUnity.Cli translate-mn --file strings.txt --dict my-game.csv --out transl
 - Placeholder validation warns when a translation drops `{0}`, `%s`,
   `<color>` tags, etc. — the most common fan-translation crash.
 
+### 5. Runtime Mongolian text injection (new)
+The native cores (IL2CPP + Mono) now hook the text setters of
+TextMeshPro (`TMP_Text.text`), Unity UI (`UI.Text.text`), `TextMesh.text`,
+NGUI (`UILabel.text`) and UI Toolkit (`TextElement.text`). When a game sets
+an English string that exists in the dictionary, the Mongolian translation
+is shown instead — no game files are modified.
+
+- Dictionary layers: built-in glossary → `AnyFontUnity/translation-mn.csv`
+  (seeded next to the game on Apply Patch, edit it freely) →
+  `AnyFontUnity/translation-mn.json`. Your entries override the glossary.
+- Lookup ignores case/extra whitespace and preserves rich-text wrappers
+  (`<b>Settings</b>` → `<b>Тохиргоо</b>`).
+- Text already on screen when a component enables is translated too.
+- Untranslated strings are collected to
+  `AnyFontUnity/untranslated-mn.txt` (CSV-ready) so you can translate them,
+  paste them into `translation-mn.csv`, and restart the game.
+- Config switches in `AnyFontUnity/config.json` → `global_options`:
+  `enable_translation` and `collect_untranslated` (both default `true`).
+- The core log (`AnyFontUnity/logs/core.log`) reports
+  `TRANSLATE_MN ... entries` and `TranslationMN=ON` in the hook summary.
+
 ## How to translate a Unity game into Mongolian with this build
 
 1. Build on Windows (see below) and run `AnyFontUnity.exe`.
@@ -76,17 +97,22 @@ AnyFontUnity.Cli translate-mn --file strings.txt --dict my-game.csv --out transl
    language to **MN**, and filter the font library by **MN** support.
 4. Assign a Mongolian-capable font (Noto Sans is a safe default) to each
    original font, tune scale/line height, and click **Apply Patch**.
-5. Translate the game's text with the dictionary tool above (or your own
-   fan-translation files), keeping placeholders intact.
-6. Launch the game and check Ө/Ү words (e.g. “Өлгий”, “Сүхбаатар”, “төгрөг”)
-   render without boxes or fallback glyphs.
+5. Launch the game: common UI strings (New Game, Settings, Continue…)
+   already appear in Mongolian via runtime injection.
+6. Play, then open `AnyFontUnity/untranslated-mn.txt`, translate the
+   collected strings into `AnyFontUnity/translation-mn.csv`, restart, repeat.
+7. Check Ө/Ү words (e.g. “Өлгий”, “Сүхбаатар”, “төгрөг”) render without
+   boxes or fallback glyphs.
 
 ## Honest scope / next steps
 
-- This build makes Mongolian text **render correctly** in Unity games and
-  provides the **translation dictionary workflow**. It does not yet inject
-  translated strings into a running game automatically; runtime text
-  replacement hooks (per text engine: TMP, UI.Text, NGUI) are the next phase.
+- Runtime injection translates **exact dictionary matches** at text-set
+  time. It is not machine translation: dialogue and dynamic strings
+  (names, numbers inside sentences) need dictionary entries, which the
+  untranslated-string collector helps you build per game.
+- Strings a game builds once and caches, or draws as textures/sprites,
+  may not pass through a text setter; texture replacement covers the
+  image case.
 - Traditional vertical Mongolian script is included as a font only;
   correct vertical shaping in TMP/UI.Text is not guaranteed.
 - The Mongolian UI locale is a draft. Corrections from native speakers are

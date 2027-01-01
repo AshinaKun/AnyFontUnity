@@ -213,6 +213,8 @@ bool LoadRuntimeConfigFromFile(const std::wstring& filePath, RuntimeConfig& outC
             cfg.global_options.enable_tmp = ReadOr<bool>(go, "enable_tmp", true);
             cfg.global_options.enable_textcore = ReadOr<bool>(go, "enable_textcore", true);
             cfg.global_options.enable_legacy_ui = ReadOr<bool>(go, "enable_legacy_ui", true);
+            cfg.global_options.enable_translation = ReadOr<bool>(go, "enable_translation", true);
+            cfg.global_options.collect_untranslated = ReadOr<bool>(go, "collect_untranslated", true);
             cfg.global_options.tmp_sampling_size = ReadOr<int>(go, "tmp_sampling_size", 90);
             cfg.global_options.tmp_padding = ReadOr<int>(go, "tmp_padding", 9);
             cfg.global_options.tmp_atlas_width = ReadOr<int>(go, "tmp_atlas_width", 1024);

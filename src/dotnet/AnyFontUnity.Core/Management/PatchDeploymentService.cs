@@ -2,6 +2,7 @@ using AnyFontUnity.Core.Contracts;
 using AnyFontUnity.Core.Detection;
 using AnyFontUnity.Core.Extraction;
 using AnyFontUnity.Core.Probing;
+using AnyFontUnity.Core.Translation;
 
 namespace AnyFontUnity.Core.Management;
 
@@ -692,6 +693,22 @@ public static class PatchDeploymentService
             }
 
             ContractSerializer.WriteConfigAtomic(dstConfigPath, runtimeConfig);
+
+            // 5. Seed an editable Mongolian dictionary next to config.json.
+            // Existing user dictionaries are never overwritten; the native
+            // core also has the same glossary built in as a fallback.
+            try
+            {
+                string dictPath = Path.Combine(afuDir, "translation-mn.csv");
+                if (!File.Exists(dictPath))
+                {
+                    File.WriteAllText(dictPath, new MongolianGameTranslator().ExportCsv());
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add($"Could not seed translation-mn.csv: {ex.Message}");
+            }
 
             return new PatchDeploymentResult(
                 Success: true,

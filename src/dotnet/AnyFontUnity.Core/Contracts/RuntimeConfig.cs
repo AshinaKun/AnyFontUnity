@@ -73,6 +73,12 @@ public sealed class GlobalOptionsConfig
     [JsonPropertyName("enable_legacy_ui")]
     public bool EnableLegacyUi { get; set; } = true;
 
+    [JsonPropertyName("enable_translation")]
+    public bool EnableTranslation { get; set; } = true;
+
+    [JsonPropertyName("collect_untranslated")]
+    public bool CollectUntranslated { get; set; } = true;
+
     [JsonPropertyName("tmp_sampling_size")]
     public int TmpSamplingSize { get; set; } = 90;
 

@@ -8,6 +8,7 @@
 #include "afu_common.h"
 #include "afu_contracts.h"
 #include "afu_logger.h"
+#include "afu_translation.h"
 #include "afu_utf8.h"
 #include "afu_virtual_os_fonts.h"
 #include "mono_api.h"
@@ -30,6 +31,7 @@ using MonoJitInit_t = void* (__cdecl*)(const char* file);
 using MonoJitInitVersion_t = void* (__cdecl*)(const char* root_domain_name, const char* runtime_version);
 
 afu::Logger g_logger;
+afu::TranslationDictionary g_translation;
 afu::RuntimeConfig g_config;
 std::wstring g_gameDirW;
 std::atomic<bool> g_shuttingDown{false};
@@ -56,6 +58,10 @@ MonoVoidMethod_t oTmp3dOnEnable = nullptr;
 MonoVoidMethod_t oTmp3dAwake = nullptr;
 MonoVoidMethod_t oTmp3dOnPreRenderObject = nullptr;
 MonoSetterMethod_t oTmpSetFont = nullptr;
+MonoSetterMethod_t oTmpSetText = nullptr;
+MonoSetterMethod_t oUiTextSetText = nullptr;
+MonoSetterMethod_t oUiLabelSetText = nullptr;
+MonoSetterMethod_t oTextElementSetText = nullptr;
 MonoSetterMethod_t oTmpSetSharedMaterial = nullptr;
 MonoSetterMethod_t oTmpSetFontMaterial = nullptr;
 MonoVoidMethod_t oTmpFontReadDef = nullptr;
@@ -120,11 +126,65 @@ std::string GetHostProcessExeName() {
     return afu::WideToUtf8(base);
 }
 
+
+thread_local bool t_inTranslation = false;
+
+void* TranslateStringValue(void* value) {
+    if (!value || t_inTranslation || !g_translation.IsEnabled()) {
+        return value;
+    }
+    std::string utf8 = g_api.ReadMonoStringUtf8(value);
+    std::string translated;
+    if (!g_translation.Translate(utf8, translated)) {
+        return value;
+    }
+    void* domain = g_api.GetRootDomain();
+    if (!domain) {
+        return value;
+    }
+    void* created = g_api.NewStringUtf8(domain, translated);
+    return created ? created : value;
+}
+
+void TranslateExistingText(void* __this, void* getMethod, MonoSetterMethod_t setter) {
+    if (!__this || !getMethod || !setter || t_inTranslation || !g_translation.IsEnabled()) {
+        return;
+    }
+    void* current = nullptr;
+    void* exc = nullptr;
+    if (!g_api.SafeRuntimeInvoke(getMethod, __this, nullptr, current, exc) || exc || !current) {
+        return;
+    }
+    void* translated = TranslateStringValue(current);
+    if (translated != current) {
+        t_inTranslation = true;
+        setter(__this, translated);
+        t_inTranslation = false;
+    }
+}
+
+void __cdecl hkTmpSetText(void* __this, void* value) {
+    if (oTmpSetText) oTmpSetText(__this, TranslateStringValue(value));
+}
+
+void __cdecl hkUiTextSetText(void* __this, void* value) {
+    if (oUiTextSetText) oUiTextSetText(__this, TranslateStringValue(value));
+}
+
+void __cdecl hkUiLabelSetText(void* __this, void* value) {
+    if (oUiLabelSetText) oUiLabelSetText(__this, TranslateStringValue(value));
+}
+
+void __cdecl hkTextElementSetText(void* __this, void* value) {
+    if (oTextElementSetText) oTextElementSetText(__this, TranslateStringValue(value));
+}
+
 void HandleTmpComponentLifecycle(void* __this, bool allowForceMeshUpdate, const char* hookTag) {
     g_inspector.OnTmpTextComponent(__this);
     if (g_tmpPatcher.IsEnabled()) {
         g_tmpPatcher.PatchTmpTextComponent(__this, allowForceMeshUpdate, hookTag);
     }
+    TranslateExistingText(__this, g_members.mTmpTextGetText, oTmpSetText);
 }
 
 void __cdecl hkUguiOnEnable(void* __this) {
@@ -309,6 +369,7 @@ void HandleLegacyUiTextLifecycle(void* __this) {
     if (g_legacyPatcher.IsEnabled()) {
         g_legacyPatcher.PatchUiTextComponent(__this);
     }
+    TranslateExistingText(__this, g_members.mUiTextGetText, oUiTextSetText);
 }
 
 void __cdecl hkUiTextOnEnable(void* __this) {
@@ -368,7 +429,7 @@ void __cdecl hkTextMeshSetText(void* __this, void* value) {
             g_legacyPatcher.EnsureTextMeshPatched(__this);
         }
     }
-    if (oTextMeshSetText) oTextMeshSetText(__this, value);
+    if (oTextMeshSetText) oTextMeshSetText(__this, TranslateStringValue(value));
 }
 
 void InspectAndPatchUiLabel(void* __this, const char* hookTag) {
@@ -675,6 +736,15 @@ void InstallMonoHooks(void* domain) {
         if (TryInstallMonoMethodHook("NGUI.UILabel.set_trueTypeFont", g_members.mUiLabelSetTrueTypeFont, &hkUiLabelSetTrueTypeFont, &oUiLabelSetTrueTypeFont, hookedPtrs)) ++hookCount;
     }
 
+
+    if (g_translation.IsEnabled()) {
+        if (TryInstallMonoMethodHook("TMP_Text.set_text", g_members.mTmpTextSetText, &hkTmpSetText, &oTmpSetText, hookedPtrs)) ++hookCount;
+        if (TryInstallMonoMethodHook("UnityEngine.UI.Text.set_text", g_members.mUiTextSetText, &hkUiTextSetText, &oUiTextSetText, hookedPtrs)) ++hookCount;
+        if (TryInstallMonoMethodHook("UnityEngine.TextMesh.set_text", g_members.mTextMeshSetText, &hkTextMeshSetText, &oTextMeshSetText, hookedPtrs)) ++hookCount;
+        if (TryInstallMonoMethodHook("NGUI.UILabel.set_text", g_members.mUiLabelSetText, &hkUiLabelSetText, &oUiLabelSetText, hookedPtrs)) ++hookCount;
+        if (TryInstallMonoMethodHook("UIElements.TextElement.set_text", g_members.mTextElementSetText, &hkTextElementSetText, &oTextElementSetText, hookedPtrs)) ++hookCount;
+    }
+
     if (g_texturePatcher.IsEnabled()) {
         if (TryInstallMonoMethodHook("UnityEngine.Canvas.SendWillRenderCanvases", g_members.mCanvasSendWillRenderCanvases, &hkCanvasSendWillRenderCanvases, &oCanvasSendWillRenderCanvases, hookedPtrs)) ++hookCount;
         if (TryInstallMonoMethodHook("UnityEngine.UI.Image.OnEnable", g_members.mUiImageOnEnable, &hkUiImageOnEnable, &oUiImageOnEnable, hookedPtrs)) ++hookCount;
@@ -693,7 +763,8 @@ void InstallMonoHooks(void* domain) {
         ", LegacyUI=" + (g_legacyPatcher.IsEnabled() ? "ON" : "OFF") +
         ", TextCore=" + (g_textCorePatcher.IsEnabled() ? "ON" : "OFF") +
         ", NGUI=" + (g_nguiPatcher.IsEnabled() ? "ON" : "OFF") +
-        ", Textures=" + (g_texturePatcher.IsEnabled() ? "ON" : "OFF") + ").");
+        ", Textures=" + (g_texturePatcher.IsEnabled() ? "ON" : "OFF") +
+        ", TranslationMN=" + (g_translation.IsEnabled() ? "ON" : "OFF") + ").");
 }
 
 DWORD WINAPI MonoAttachAndInstallThread(LPVOID lpParam) {
@@ -905,6 +976,8 @@ extern "C" __declspec(dllexport) int __cdecl AFU_InitializeCore(const wchar_t* g
     bool enabled = hasConfig ? g_config.logging.enabled : true;
     afu::LogLevel level = hasConfig ? afu::ParseLogLevel(g_config.logging.level) : afu::LogLevel::Info;
     g_logger.Init(logPath, level, enabled, true);
+    g_translation.Initialize(g_gameDirW, g_config.global_options.enable_translation,
+                             g_config.global_options.collect_untranslated, &g_logger);
     g_logger.Info("CORE_MONO", std::string("Handshake OK | arch=") + afu::GetArchName() + " | mode=" + g_config.mode + " | gameDir=" + afu::WideToUtf8(g_gameDirW));
 
     if (afu::RegisterVirtualOsFontsFromGame(g_gameDirW, g_config, &g_logger) > 0) {

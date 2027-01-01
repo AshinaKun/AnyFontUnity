@@ -10,6 +10,7 @@
 #include "afu_logger.h"
 #include "afu_png_decoder.h"
 #include "afu_sdf_baker.h"
+#include "afu_translation.h"
 #include "afu_utf8.h"
 #include "afu_virtual_os_fonts.h"
 
@@ -396,6 +397,20 @@ int wmain(int argc, wchar_t* argv[]) {
         return 3;
     }
 
+    afu::TranslationDictionary translation;
+    translation.Initialize(L"", true, false, &logger);
+    std::string translatedSettings;
+    std::string translatedWrapped;
+    std::string translatedUnknown;
+    bool mnSettings = translation.Translate("Settings", translatedSettings);
+    bool mnWrapped = translation.Translate("<b>New Game</b>", translatedWrapped);
+    bool mnUnknown = translation.Translate("Zqxjkvb Unknown String", translatedUnknown);
+    if (!mnSettings || translatedSettings != "Тохиргоо" ||
+        !mnWrapped || mnUnknown) {
+        std::fprintf(stderr, "TranslationDictionary self-check failed\n");
+        return 4;
+    }
+
     nlohmann::json summary = {
         {"matched", matched != nullptr},
         {"query", queryFontName},
@@ -403,7 +418,9 @@ int wmain(int argc, wchar_t* argv[]) {
         {"resolved_font_file", activeFontFile},
         {"resolved_scale", activeScale},
         {"texture_mappings_count", cfg.texture_mappings.size()},
-        {"arch", afu::GetArchName()}
+        {"arch", afu::GetArchName()},
+        {"translation_entries", translation.Size()},
+        {"translation_settings", translatedSettings}
     };
     std::printf("%s\n", summary.dump().c_str());
     return 0;

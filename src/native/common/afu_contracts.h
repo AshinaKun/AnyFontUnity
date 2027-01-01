@@ -28,6 +28,8 @@ struct GlobalOptionsConfig {
     bool enable_tmp = true;
     bool enable_textcore = true;
     bool enable_legacy_ui = true;
+    bool enable_translation = true;
+    bool collect_untranslated = true;
     int tmp_sampling_size = 90;
     int tmp_padding = 9;
     int tmp_atlas_width = 1024;
