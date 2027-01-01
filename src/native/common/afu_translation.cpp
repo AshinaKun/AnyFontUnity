@@ -221,6 +221,104 @@ bool LooksTranslatable(const std::string& text) {
     return false;
 }
 
+
+// Common-error auto-fix table (Tsogt's grammar checker extension).
+struct CommonErrorEntry {
+    const char* wrong;
+    const char* correct;
+};
+constexpr CommonErrorEntry kCommonErrors[] = {
+#include "afu_mongolian_common_errors.inc"
+};
+
+// Lowercases one UTF-8 Cyrillic/ASCII codepoint; returns byte length consumed.
+int LowerUtf8At(const std::string& s, size_t pos, std::string& outLower) {
+    unsigned char c = static_cast<unsigned char>(s[pos]);
+    if (c < 0x80) {
+        outLower += static_cast<char>(std::tolower(c));
+        return 1;
+    }
+    if ((c & 0xE0) == 0xC0 && pos + 1 < s.size()) {
+        int cp = ((c & 0x1F) << 6) | (static_cast<unsigned char>(s[pos + 1]) & 0x3F);
+        int lower = cp;
+        if (cp >= 0x0410 && cp <= 0x042F) lower = cp + 0x20;       // А-Я
+        else if (cp == 0x0401) lower = 0x0451;                     // Ё
+        else if (cp == 0x04E8) lower = 0x04E9;                     // Ө
+        else if (cp == 0x04AE) lower = 0x04AF;                     // Ү
+        outLower += static_cast<char>(0xC0 | (lower >> 6));
+        outLower += static_cast<char>(0x80 | (lower & 0x3F));
+        return 2;
+    }
+    outLower += s[pos];
+    return 1;
+}
+
+std::string LowerUtf8(const std::string& s) {
+    std::string out;
+    for (size_t i = 0; i < s.size();) {
+        i += LowerUtf8At(s, i, out);
+    }
+    return out;
+}
+
+bool IsWordByte(unsigned char c) {
+    return c >= 0x80 || std::isalpha(c) || c == '-';
+}
+
+// Fixes known common Mongolian writing errors word by word,
+// preserving initial capitalisation. Applied to dictionary targets
+// at load time so fan translations display corrected Mongolian.
+std::string AutoFixCommonErrors(const std::string& text) {
+    static const std::unordered_map<std::string, std::string> table = [] {
+        std::unordered_map<std::string, std::string> t;
+        for (const auto& e : kCommonErrors) {
+            t[e.wrong] = e.correct;
+        }
+        return t;
+    }();
+    std::string out;
+    size_t i = 0;
+    while (i < text.size()) {
+        if (!IsWordByte(static_cast<unsigned char>(text[i]))) {
+            out += text[i++];
+            continue;
+        }
+        size_t start = i;
+        while (i < text.size() && IsWordByte(static_cast<unsigned char>(text[i]))) {
+            ++i;
+        }
+        std::string word = text.substr(start, i - start);
+        auto it = table.find(LowerUtf8(word));
+        if (it == table.end()) {
+            out += word;
+        } else {
+            std::string fix = it->second;
+            // Preserve initial capital (Cyrillic uppercase lead bytes D0/D1
+            // with second byte below the lowercase range).
+            unsigned char b0 = static_cast<unsigned char>(word[0]);
+            unsigned char b1 = word.size() > 1 ? static_cast<unsigned char>(word[1]) : 0;
+            bool capital = (b0 == 0xD0 && b1 >= 0x81 && b1 <= 0xAF) ||
+                           (b0 == 0xD2 && (b1 == 0xAE || b1 == 0xA8));
+            if (capital && fix.size() >= 2) {
+                unsigned char f0 = static_cast<unsigned char>(fix[0]);
+                unsigned char f1 = static_cast<unsigned char>(fix[1]);
+                if (f0 == 0xD0 && f1 >= 0xB0) {
+                    fix[1] = static_cast<char>(f1 - 0x20);
+                } else if (f0 == 0xD1 && f1 >= 0x80 && f1 <= 0x8F) {
+                    fix[0] = static_cast<char>(0xD0);
+                    fix[1] = static_cast<char>(f1 + 0x20);
+                } else if (f0 == 0xD2 && f1 == 0xAF) {
+                    fix[1] = static_cast<char>(0xAE);
+                } else if (f0 == 0xD2 && f1 == 0xA9) {
+                    fix[1] = static_cast<char>(0xA8);
+                }
+            }
+            out += fix;
+        }
+    }
+    return out;
+}
+
 } // namespace
 
 std::string TranslationDictionary::NormalizeKey(const std::string& utf8Text) {
@@ -247,7 +345,7 @@ std::string TranslationDictionary::NormalizeKey(const std::string& utf8Text) {
 
 void TranslationDictionary::AddEntry(const std::string& source, const std::string& target) {
     std::string key = NormalizeKey(source);
-    std::string value = Trim(target);
+    std::string value = AutoFixCommonErrors(Trim(target));
     if (key.empty() || value.empty()) {
         return;
     }

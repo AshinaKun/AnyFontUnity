@@ -107,4 +107,55 @@ public sealed class MongolianTranslationTests
         Assert.All(pack.Fonts, f => Assert.StartsWith("https://", f.DownloadUrl, StringComparison.OrdinalIgnoreCase));
         Assert.Contains(pack.Fonts, f => f.FileName == "NotoSansMongolian-Regular.ttf");
     }
+
+    [Fact]
+    public void GrammarValidator_FixesCommonErrorsFromExtension()
+    {
+        Assert.Equal("та итгэлтэй байна уу?", MongolianGrammarValidator.Fix("та итгэлтэй байнуу?"));
+        Assert.Equal("Өнөөдөр сайхан байна", MongolianGrammarValidator.Fix("Өнөдөр сайхан байна"));
+        Assert.Equal("гавьяа", MongolianGrammarValidator.Fix("гавъяа"));
+        Assert.Equal("үгийн", MongolianGrammarValidator.Fix("үгний"));
+    }
+
+    [Fact]
+    public void GrammarValidator_FixesPhraseRules()
+    {
+        Assert.Equal("хэд бэ", MongolianGrammarValidator.Fix("хэд вэ"));
+        Assert.Equal("гэр уруу", MongolianGrammarValidator.Fix("гэр руу"));
+        Assert.Equal("байна уу", MongolianGrammarValidator.Fix("байна үү"));
+        Assert.Equal("ирэх үү", MongolianGrammarValidator.Fix("ирэх уу"));
+        Assert.Equal("явж байна", MongolianGrammarValidator.Fix("явч байна"));
+    }
+
+    [Fact]
+    public void GrammarValidator_FixesHarmonyAndSpacing()
+    {
+        Assert.Equal("Шинэ тоглоом", MongolianGrammarValidator.Fix("Шинэ  тоглоом"));
+        Assert.Equal("Сайн байна уу?", MongolianGrammarValidator.Fix("Сайн байна уу ?"));
+        // ө-stem with wrong comitative vowel -> -тэй
+        Assert.Equal("мөнгөтэй", MongolianGrammarValidator.Fix("мөнгөтой"));
+    }
+
+    [Fact]
+    public void GrammarValidator_CorrectTextPassesUntouched()
+    {
+        foreach (string text in new[] { "Шинэ тоглоом", "Тохиргоо", "Үргэлжлүүлэх", "Өлгий", "Сүхбаатар", "төгрөг", "Та итгэлтэй байна уу?" })
+        {
+            Assert.Empty(MongolianGrammarValidator.Check(text));
+            Assert.Equal(text, MongolianGrammarValidator.Fix(text));
+        }
+    }
+
+    [Fact]
+    public void GrammarValidator_BuiltInGlossaryIsClean()
+    {
+        // Every built-in glossary translation must pass the validator,
+        // so runtime injection never shows a flagged string.
+        foreach (TranslationEntry entry in MongolianGameTranslator.BuiltInGlossary)
+        {
+            IReadOnlyList<GrammarIssue> issues = MongolianGrammarValidator.Check(entry.Mongolian);
+            Assert.True(issues.Count == 0,
+                $"{entry.Source} => {entry.Mongolian}: {string.Join("; ", issues.Select(i => i.Text + "->" + i.Suggestion))}");
+        }
+    }
 }

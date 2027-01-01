@@ -41,6 +41,7 @@ internal static class Program
             "probe" => RunProbe(args[1..]),
             "apply" => RunApply(args[1..]),
             "translate-mn" => RunTranslateMn(args[1..]),
+            "check-mn" => RunCheckMn(args[1..]),
             _ => PrintUsageAndFail()
         };
     }
@@ -860,6 +861,106 @@ internal static class Program
         return 1;
     }
 
+
+    /// <summary>
+    /// Mongolian grammar validator (ported from the "Монгол зөв бичих"
+    /// extension). Examples:
+    ///   check-mn "та итгэлтэй байнуу?"
+    ///   check-mn --fix "өнөдөр сайхан байна"
+    ///   check-mn --dict translation-mn.csv          (validate dictionary)
+    ///   check-mn --dict translation-mn.csv --fix    (rewrite corrected)
+    /// Exit code 0 = clean, 2 = issues found, 1 = error.
+    /// </summary>
+    private static int RunCheckMn(string[] args)
+    {
+        bool fix = false;
+        bool capitalization = false;
+        string? dictPath = null;
+        var texts = new List<string>();
+
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            switch (arg.ToLowerInvariant())
+            {
+                case "--fix":
+                    fix = true;
+                    break;
+                case "--capitalization":
+                    capitalization = true;
+                    break;
+                case "--dict":
+                    if (i + 1 >= args.Length) { Console.Error.WriteLine("Error: --dict requires a .csv path."); return 1; }
+                    dictPath = args[++i];
+                    break;
+                default:
+                    texts.Add(arg);
+                    break;
+            }
+        }
+
+        int totalIssues = 0;
+
+        if (dictPath is not null)
+        {
+            if (!File.Exists(dictPath)) { Console.Error.WriteLine($"Error: dictionary not found: {dictPath}"); return 1; }
+            var translator = new MongolianGameTranslator(MongolianGameTranslator.ImportCsv(File.ReadAllText(dictPath)));
+            var corrected = new List<TranslationEntry>();
+            foreach (TranslationEntry entry in translator.Entries.OrderBy(e => e.Source, StringComparer.OrdinalIgnoreCase))
+            {
+                IReadOnlyList<GrammarIssue> issues = MongolianGrammarValidator.Check(entry.Mongolian, capitalization);
+                foreach (GrammarIssue issue in issues)
+                {
+                    totalIssues++;
+                    Console.WriteLine($"{entry.Source} => {entry.Mongolian}");
+                    Console.WriteLine($"  [{issue.Kind}] '{issue.Text}' -> '{issue.Suggestion}'  {issue.Message}");
+                }
+                corrected.Add(entry with { Mongolian = MongolianGrammarValidator.Fix(entry.Mongolian, capitalization) });
+            }
+            if (fix && totalIssues > 0)
+            {
+                var fixedTranslator = new MongolianGameTranslator(corrected);
+                File.WriteAllText(dictPath, fixedTranslator.ExportCsv());
+                Console.WriteLine($"Fixed {totalIssues} issue(s); rewrote {dictPath}.");
+                return 0;
+            }
+            Console.WriteLine(totalIssues == 0
+                ? $"OK: {translator.Count} entries, no grammar issues."
+                : $"{totalIssues} grammar issue(s) in {translator.Count} entries. Re-run with --fix to auto-correct.");
+            return totalIssues == 0 ? 0 : 2;
+        }
+
+        if (texts.Count == 0)
+        {
+            Console.Error.WriteLine("Error: provide Mongolian text or --dict <dictionary.csv>.");
+            return 1;
+        }
+
+        foreach (string text in texts)
+        {
+            IReadOnlyList<GrammarIssue> issues = MongolianGrammarValidator.Check(text, capitalization);
+            totalIssues += issues.Count;
+            if (fix)
+            {
+                Console.WriteLine(MongolianGrammarValidator.Fix(text, capitalization));
+            }
+            else if (issues.Count == 0)
+            {
+                Console.WriteLine($"OK: {text}");
+            }
+            else
+            {
+                Console.WriteLine(text);
+                foreach (GrammarIssue issue in issues)
+                {
+                    Console.WriteLine($"  [{issue.Kind}] '{issue.Text}' -> '{issue.Suggestion}'  {issue.Message}");
+                }
+                Console.WriteLine($"  Fixed: {MongolianGrammarValidator.Fix(text, capitalization)}");
+            }
+        }
+        return fix || totalIssues == 0 ? 0 : 2;
+    }
+
     private static void PrintUsage()
     {
         Console.WriteLine("AnyFontUnity CLI (M4.1 Detector + M4.2 Static Extractor + M4.3 Runtime Probe)");
@@ -875,5 +976,7 @@ internal static class Program
         Console.WriteLine("  AnyFontUnity.Cli translate-mn \"New Game\" [\"Settings\" ...] [--dict <dictionary.csv|.json>] [--json]");
         Console.WriteLine("  AnyFontUnity.Cli translate-mn --file <strings.txt> [--dict <dictionary.csv|.json>] [--out <translated.txt>]");
         Console.WriteLine("  AnyFontUnity.Cli translate-mn --export-glossary <glossary.csv|.json>");
+        Console.WriteLine("  AnyFontUnity.Cli check-mn \"Mongolian text\" [--fix] [--capitalization]");
+        Console.WriteLine("  AnyFontUnity.Cli check-mn --dict <translation-mn.csv> [--fix]");
     }
 }

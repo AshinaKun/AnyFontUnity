@@ -89,6 +89,30 @@ is shown instead — no game files are modified.
 - The core log (`AnyFontUnity/logs/core.log`) reports
   `TRANSLATE_MN ... entries` and `TranslationMN=ON` in the hook summary.
 
+### 6. Mongolian grammar validator (from Монгол зөв бичих)
+Ported from Tsogt's **Монгол зөв бичих** Mongolian Spell & Grammar Checker
+extension (v62), included with the author's permission:
+
+- 212 curated common-error corrections (байнуу → байна уу,
+  өнөдөр → өнөөдөр, гавъяа → гавьяа…), phrase rules (§44/§50 particles:
+  хэд вэ → хэд бэ, гэр руу → гэр уруу), vowel-harmony suffix correction
+  (мөнгөтой → мөнгөтэй), curated orthography fixes, spacing/punctuation
+  and repeated-word checks.
+- CLI validation for fan translations:
+
+```powershell
+AnyFontUnity.Cli check-mn "та итгэлтэй байнуу?"
+# [common-error] 'байнуу' -> 'байна уу' ...  Fixed: та итгэлтэй байна уу?
+
+AnyFontUnity.Cli check-mn --dict translation-mn.csv          # validate
+AnyFontUnity.Cli check-mn --dict translation-mn.csv --fix    # auto-correct
+```
+
+- The native runtime also auto-fixes common errors in dictionary
+  targets when loading `translation-mn.csv/json`, so corrected
+  Mongolian is what shows in-game.
+- Every built-in glossary entry is test-verified to pass the validator.
+
 ## How to translate a Unity game into Mongolian with this build
 
 1. Build on Windows (see below) and run `AnyFontUnity.exe`.
