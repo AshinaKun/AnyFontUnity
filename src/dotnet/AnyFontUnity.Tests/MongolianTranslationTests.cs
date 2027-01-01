@@ -199,4 +199,29 @@ public sealed class MongolianTranslationTests
         Assert.False(checker.IsCorrect("тоглооммм"));
         Assert.Contains("алдаатайй", checker.FindUnknownWords("Шинэ алдаатайй тоглоом"));
     }
+
+    [Fact]
+    public void SmartEngine_OfflineGlossaryAndPattern()
+    {
+        var engine = new MongolianSmartEngine();
+        Assert.Equal("Шинэ тоглоом", engine.TranslateOffline("New Game")?.Mongolian);
+        Assert.Equal(100, engine.TranslateOffline("New Game")?.Confidence);
+        Assert.Equal("5-р түвшин", engine.TranslateOffline("Level 5")?.Mongolian);
+    }
+
+    [Fact]
+    public void SmartEngine_PostEditFixesGrammar()
+    {
+        Assert.Equal("Та итгэлтэй байна уу?", MongolianSmartEngine.PostEdit("та итгэлтэй байнуу?"));
+    }
+
+    [Fact]
+    public async Task SmartEngine_ProtectsNamesAndPlaceholders()
+    {
+        var engine = new MongolianSmartEngine(rawMt: text => Task.FromResult<string?>(text.Replace("⟦", "⟦")));
+        MongolianSmartEngine.SmartResult? result = await engine.TranslateAsync("John has {0} coins");
+        Assert.NotNull(result);
+        Assert.Contains("Жон", result!.Mongolian);
+        Assert.Contains("{0}", result.Mongolian);
+    }
 }

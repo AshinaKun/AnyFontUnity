@@ -137,6 +137,7 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand LaunchGameCommand { get; }
     public ICommand ExtractAssetsCommand { get; }
     public ICommand BatchTrimCommand { get; }
+    public ICommand SmartTranslateCommand { get; }
 
     private string _gameInfo = "No game selected yet. Click One-Click Setup and pick the game .exe.";
     private string _gameExePath = string.Empty;
@@ -178,6 +179,7 @@ public sealed class TranslationEditorViewModel : ObservableObject
         LaunchGameCommand = new RelayCommand(LaunchGame);
         ExtractAssetsCommand = new RelayCommand(ExtractAssets);
         BatchTrimCommand = new RelayCommand(BatchTrim);
+        SmartTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync());
         _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _autoSaveTimer.Tick += (_, _) =>
         {
@@ -392,6 +394,40 @@ public sealed class TranslationEditorViewModel : ObservableObject
         {
             Status = $"Extract failed: {ex.Message}";
         }
+    }
+
+    /// <summary>Our own Mongolian Smart Engine: memory/glossary/patterns
+    /// first, protected MT fallback, grammar post-edit, confidence tags.</summary>
+    private async Task SmartTranslateAsync()
+    {
+        var userEntries = Rows
+            .Where(r => r.Mongolian.Trim().Length > 0)
+            .Select(r => new TranslationEntry(r.Source, r.Mongolian));
+        var engine = new MongolianSmartEngine(userEntries, async text =>
+        {
+            using var http = new HttpClient();
+            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=mn&dt=t&q="
+                         + Uri.EscapeDataString(text);
+            string json = await http.GetStringAsync(url);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            return string.Concat(doc.RootElement[0].EnumerateArray()
+                .Select(seg => seg[0].GetString() ?? string.Empty));
+        });
+        int done = 0, review = 0;
+        foreach (TranslationRowViewModel row in Rows.Where(r => r.Mongolian.Trim().Length == 0).ToList())
+        {
+            if (row.Tag.Contains("safety")) continue;
+            MongolianSmartEngine.SmartResult? result = await engine.TranslateAsync(row.Source);
+            if (result is null) continue;
+            row.Mongolian = result.Mongolian;
+            row.Tag = $"{result.Method} {result.Confidence}%";
+            if (result.Confidence < 70) review++;
+            done++;
+            Status = $"🧠 Smart Engine: {done} translated, {review} need review…";
+            await Task.Delay(60);
+        }
+        RefreshSummary();
+        Status = $"🧠 Smart Engine done: {done} translated, {review} tagged low-confidence for your review.";
     }
 
     private void BatchTrim()
