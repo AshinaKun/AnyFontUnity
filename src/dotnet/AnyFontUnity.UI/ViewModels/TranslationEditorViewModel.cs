@@ -119,6 +119,18 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand CheckSpellingCommand { get; }
     public ICommand AutoTranslateCommand { get; }
     public ICommand ToggleWatchCommand { get; }
+    public ICommand OneClickSetupCommand { get; }
+    public ICommand LaunchGameCommand { get; }
+
+    private string _gameInfo = "No game selected yet. Click One-Click Setup and pick the game .exe.";
+    private string _gameExePath = string.Empty;
+    private readonly DispatcherTimer _autoSaveTimer;
+
+    public string GameInfo
+    {
+        get => _gameInfo;
+        private set => SetProperty(ref _gameInfo, value);
+    }
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
     private readonly DispatcherTimer _watchTimer;
@@ -146,6 +158,131 @@ public sealed class TranslationEditorViewModel : ObservableObject
         ToggleWatchCommand = new RelayCommand(ToggleWatch);
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _watchTimer.Tick += async (_, _) => await WatchTickAsync();
+        OneClickSetupCommand = new RelayCommand(OneClickSetup);
+        LaunchGameCommand = new RelayCommand(LaunchGame);
+        _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
+        _autoSaveTimer.Tick += (_, _) =>
+        {
+            _autoSaveTimer.Stop();
+            if (!string.IsNullOrWhiteSpace(FilePath) && Rows.Count > 0)
+            {
+                Save();
+                Status = "Auto-saved. The running game hot-reloads your edit within a second.";
+            }
+        };
+        Rows.CollectionChanged += (_, _) => HookRowAutoSave();
+    }
+
+    private void HookRowAutoSave()
+    {
+        foreach (TranslationRowViewModel row in Rows)
+        {
+            row.PropertyChanged -= RowChanged;
+            row.PropertyChanged += RowChanged;
+        }
+    }
+
+    private void RowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TranslationRowViewModel.Mongolian)
+            or nameof(TranslationRowViewModel.Source))
+        {
+            _autoSaveTimer.Stop();
+            _autoSaveTimer.Start(); // instant editable: save 0.8s after typing stops
+            RefreshSummary();
+        }
+    }
+
+    /// <summary>
+    /// One click: pick the game .exe, deep-inspect its Unity assets,
+    /// create AnyFontUnity/translation-mn.csv seeded with glossary +
+    /// patterns, load it, and start Watch auto-translation.
+    /// </summary>
+    private void OneClickSetup()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Unity game (*.exe)|*.exe|All files (*.*)|*.*",
+            Title = "Pick the Unity game .exe",
+        };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            _gameExePath = dialog.FileName;
+            string gameDir = Path.GetDirectoryName(_gameExePath) ?? string.Empty;
+            string gameName = Path.GetFileNameWithoutExtension(_gameExePath);
+            string dataDir = Path.Combine(gameDir, gameName + "_Data");
+            bool isUnity = Directory.Exists(dataDir);
+            bool il2cpp = File.Exists(Path.Combine(gameDir, "GameAssembly.dll"));
+            bool mono = Directory.Exists(Path.Combine(dataDir, "Managed"));
+            string engine = il2cpp ? "IL2CPP" : mono ? "Mono" : "unknown";
+            long dataSize = 0;
+            var assetFiles = new List<string>();
+            if (isUnity)
+            {
+                foreach (string file in Directory.EnumerateFiles(dataDir, "*", SearchOption.AllDirectories))
+                {
+                    var info = new FileInfo(file);
+                    dataSize += info.Length;
+                    string name = Path.GetFileName(file);
+                    if (name.StartsWith("sharedassets") || name == "resources.assets"
+                        || name.EndsWith(".bundle") || name.EndsWith(".assets")
+                        || name.Contains("globalgamemanagers"))
+                    {
+                        assetFiles.Add($"{name} ({info.Length / 1024.0 / 1024.0:0.0} MB)");
+                    }
+                }
+            }
+            string afuDir = Path.Combine(gameDir, "AnyFontUnity");
+            Directory.CreateDirectory(afuDir);
+            string csvPath = Path.Combine(afuDir, "translation-mn.csv");
+            bool seeded = false;
+            if (!File.Exists(csvPath))
+            {
+                var seed = new MongolianGameTranslator(
+                    MongolianGameTranslator.BuiltInGlossary
+                        .Concat(MongolianPatternTranslator.BuiltInPatterns));
+                File.WriteAllText(csvPath, seed.ExportCsv());
+                seeded = true;
+            }
+            FilePath = csvPath;
+            SetRows(MongolianGameTranslator.ImportCsv(File.ReadAllText(csvPath)));
+            string untranslatedPath = Path.Combine(afuDir, "untranslated-mn.txt");
+            int untranslated = File.Exists(untranslatedPath)
+                ? File.ReadAllLines(untranslatedPath).Count(l => l.Trim().Length > 0) : 0;
+            string logPath = Path.Combine(afuDir, "logs", "core.log");
+            string logTail = File.Exists(logPath)
+                ? string.Join("\n", File.ReadAllLines(logPath).TakeLast(3)) : "(no core.log yet - patch not deployed or game not launched)";
+            GameInfo =
+                $"🎮 {gameName}  |  Unity: {(isUnity ? "yes" : "NOT DETECTED")}  |  Engine: {engine}\n" +
+                $"📁 {gameDir}\n" +
+                $"💾 Game data: {dataSize / 1024.0 / 1024.0:0} MB  |  Asset files: {assetFiles.Count}\n" +
+                (assetFiles.Count > 0 ? "🧩 " + string.Join(", ", assetFiles.Take(12)) + (assetFiles.Count > 12 ? $" … +{assetFiles.Count - 12} more" : "") + "\n" : "") +
+                $"🇲🇳 Dictionary: {Rows.Count} entries{(seeded ? " (seeded glossary+patterns)" : "")}  |  Untranslated collected: {untranslated}\n" +
+                $"📜 core.log: {logTail}";
+            if (!_watching) ToggleWatch();
+            Status = "One-click setup done. If the game is not patched yet, use Replace Fonts -> Apply Patch once, then Launch Game. Auto-translation + instant editing are ON.";
+        }
+        catch (Exception ex)
+        {
+            Status = $"One-click setup failed: {ex.Message}";
+        }
+    }
+
+    private void LaunchGame()
+    {
+        if (string.IsNullOrWhiteSpace(_gameExePath) || !File.Exists(_gameExePath))
+        {
+            Status = "Pick the game first with One-Click Setup.";
+            return;
+        }
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = _gameExePath,
+            WorkingDirectory = Path.GetDirectoryName(_gameExePath),
+            UseShellExecute = true,
+        });
+        Status = "Game launched. Play - English text auto-translates to Mongolian. F9 / Alt+T toggles, Alt+R reloads.";
     }
 
     /// <summary>
