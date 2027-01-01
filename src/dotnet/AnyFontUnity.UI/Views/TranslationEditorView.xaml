@@ -197,9 +197,18 @@
                 <DataGridTextColumn Header="Source (English)"
                                     Binding="{Binding Source, UpdateSourceTrigger=PropertyChanged}"
                                     Width="2*"/>
-                <DataGridTextColumn Header="Монгол"
+                <DataGridTextColumn Header="Монгол (your edit)"
                                     Binding="{Binding Mongolian, UpdateSourceTrigger=PropertyChanged}"
                                     Width="2*"/>
+                <DataGridTextColumn Header="Google"
+                                    Binding="{Binding Google}"
+                                    Width="220"/>
+                <DataGridTextColumn Header="Qwen4 AI"
+                                    Binding="{Binding Qwen}"
+                                    Width="220"/>
+                <DataGridTextColumn Header="Note / Тэмдэглэл"
+                                    Binding="{Binding Note}"
+                                    Width="140"/>
                 <DataGridTextColumn Header="Tag"
                                     Binding="{Binding Tag}"
                                     Width="110"

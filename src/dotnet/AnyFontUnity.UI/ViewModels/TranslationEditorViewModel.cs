@@ -17,6 +17,27 @@ public sealed class TranslationRowViewModel : ObservableObject
     private string _issue = string.Empty;
     private string _context = string.Empty;
     private string _tag = string.Empty;
+    private string _google = string.Empty;
+    private string _qwen = string.Empty;
+    private string _note = string.Empty;
+
+    public string Google
+    {
+        get => _google;
+        set => SetProperty(ref _google, value);
+    }
+
+    public string Qwen
+    {
+        get => _qwen;
+        set => SetProperty(ref _qwen, value);
+    }
+
+    public string Note
+    {
+        get => _note;
+        set => SetProperty(ref _note, value);
+    }
 
     public string Context
     {
@@ -573,6 +594,8 @@ public sealed class TranslationEditorViewModel : ObservableObject
             MongolianSmartEngine.SmartResult? result = await engine.TranslateAsync(row.Source);
             if (result is null) continue;
             row.Mongolian = result.Mongolian;
+            if (useLocalAi) row.Qwen = result.Mongolian;
+            else row.Google = result.Mongolian;
             row.Tag = $"{result.Method} {result.Confidence}%";
             if (result.Confidence < 70) review++;
             done++;
