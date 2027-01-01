@@ -147,6 +147,19 @@ public sealed class TranslationEditorViewModel : ObservableObject
     private string _gameExePath = string.Empty;
     private readonly DispatcherTimer _autoSaveTimer;
 
+    private bool _isBusy;
+    private double _progressValue;
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set => SetProperty(ref _isBusy, value);
+    }
+    public double ProgressValue
+    {
+        get => _progressValue;
+        private set => SetProperty(ref _progressValue, value);
+    }
+
     public string GameInfo
     {
         get => _gameInfo;
@@ -179,9 +192,9 @@ public sealed class TranslationEditorViewModel : ObservableObject
         ToggleWatchCommand = new RelayCommand(ToggleWatch);
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _watchTimer.Tick += async (_, _) => await WatchTickAsync();
-        OneClickSetupCommand = new RelayCommand(OneClickSetup);
+        OneClickSetupCommand = new RelayCommand(async () => await OneClickSetupAsync());
         LaunchGameCommand = new RelayCommand(LaunchGame);
-        ExtractAssetsCommand = new RelayCommand(ExtractAssets);
+        ExtractAssetsCommand = new RelayCommand(async () => await ExtractAssetsAsync());
         BatchTrimCommand = new RelayCommand(BatchTrim);
         SmartTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync());
         LocalAiTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync(useLocalAi: true));
@@ -226,17 +239,34 @@ public sealed class TranslationEditorViewModel : ObservableObject
     /// create AnyFontUnity/translation-mn.csv seeded with glossary +
     /// patterns, load it, and start Watch auto-translation.
     /// </summary>
-    private void OneClickSetup()
+    private async Task OneClickSetupAsync()
     {
+        // File dialog must run on UI thread; heavy scan runs in background.
         var dialog = new OpenFileDialog
         {
             Filter = "Unity game (*.exe)|*.exe|All files (*.*)|*.*",
             Title = "Pick the Unity game .exe",
         };
         if (dialog.ShowDialog() != true) return;
+        _pendingExePath = dialog.FileName;
+        IsBusy = true;
+        ProgressValue = 10;
+        Status = "⏳ Setting up game… scanning assets, please wait";
         try
         {
-            _gameExePath = dialog.FileName;
+            await Task.Run(OneClickSetupCore);
+            ProgressValue = 100;
+        }
+        finally { IsBusy = false; }
+    }
+
+    private string _pendingExePath = string.Empty;
+
+    private void OneClickSetupCore()
+    {
+        try
+        {
+            _gameExePath = _pendingExePath;
             string gameDir = Path.GetDirectoryName(_gameExePath) ?? string.Empty;
             string gameName = Path.GetFileNameWithoutExtension(_gameExePath);
             string dataDir = Path.Combine(gameDir, gameName + "_Data");
@@ -316,6 +346,21 @@ public sealed class TranslationEditorViewModel : ObservableObject
     /// adds candidate rows with source-file context and safety tags,
     /// applies translation memory exact matches.
     /// </summary>
+    private async Task ExtractAssetsAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        ProgressValue = 5;
+        Status = "⏳ Extracting text from game assets… please wait";
+        try
+        {
+            await Task.Run(ExtractAssets);
+            ProgressValue = 100;
+            Status = "✅ Extraction finished. " + Status;
+        }
+        finally { IsBusy = false; }
+    }
+
     private void ExtractAssets()
     {
         string gameDir = !string.IsNullOrWhiteSpace(_gameExePath)
@@ -406,8 +451,80 @@ public sealed class TranslationEditorViewModel : ObservableObject
 
     /// <summary>Our own Mongolian Smart Engine: memory/glossary/patterns
     /// first, protected MT fallback, grammar post-edit, confidence tags.</summary>
+    /// <summary>Auto-download Qwen4 model pack from Hugging Face via
+    /// Ollama pull, with progress. No API key.</summary>
+    private async Task<bool> EnsureQwenModelAsync()
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromHours(4) };
+        try
+        {
+            string tags = await http.GetStringAsync("http://localhost:11434/api/tags");
+            if (tags.Contains("Qwen4", StringComparison.OrdinalIgnoreCase)
+                || tags.Contains("qwen4", StringComparison.OrdinalIgnoreCase))
+            {
+                Status = "✅ Qwen4 model already downloaded.";
+                return true;
+            }
+        }
+        catch
+        {
+            Status = "⚠️ Ollama is not running. Opening ollama.com/download — install it, then click Qwen4 again. Model downloads automatically after that.";
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "https://ollama.com/download",
+                UseShellExecute = true,
+            });
+            return false;
+        }
+        Status = "⬇ Downloading Qwen4-35B-A3B model pack from Hugging Face… (big file, one time only)";
+        IsBusy = true;
+        try
+        {
+            var payload = new { name = "hf.co/Qwen/Qwen4-35B-A3B", stream = true };
+            using var content = new StringContent(JsonSerializer.Serialize(payload),
+                System.Text.Encoding.UTF8, "application/json");
+            using HttpResponseMessage response = await http.PostAsync(
+                "http://localhost:11434/api/pull", content);
+            using Stream stream = await response.Content.ReadAsStreamAsync();
+            using var reader = new StreamReader(stream);
+            string? line;
+            while ((line = await reader.ReadLineAsync()) is not null)
+            {
+                try
+                {
+                    using JsonDocument doc = JsonDocument.Parse(line);
+                    JsonElement root = doc.RootElement;
+                    string status = root.TryGetProperty("status", out JsonElement st)
+                        ? st.GetString() ?? "" : "";
+                    if (root.TryGetProperty("total", out JsonElement total)
+                        && root.TryGetProperty("completed", out JsonElement completed)
+                        && total.GetInt64() > 0)
+                    {
+                        ProgressValue = 100.0 * completed.GetInt64() / total.GetInt64();
+                        Status = $"⬇ Downloading Qwen4… {ProgressValue:0}% ({completed.GetInt64() / 1024 / 1024} / {total.GetInt64() / 1024 / 1024} MB)";
+                    }
+                    else if (status.Length > 0)
+                    {
+                        Status = "⬇ Qwen4: " + status;
+                    }
+                }
+                catch { /* progress lines are advisory */ }
+            }
+            ProgressValue = 100;
+            Status = "✅ Qwen4 model downloaded. Translating…";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Status = $"Qwen4 download failed: {ex.Message}";
+            return false;
+        }
+        finally { IsBusy = false; }
+    }
+
     private async Task SmartTranslateAsync(bool useLocalAi = false)
     {
+        if (useLocalAi && !await EnsureQwenModelAsync()) return;
         var userEntries = Rows
             .Where(r => r.Mongolian.Trim().Length > 0)
             .Select(r => new TranslationEntry(r.Source, r.Mongolian));
