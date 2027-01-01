@@ -559,7 +559,7 @@
     "Toast.TextureReloaded": "Reloaded \"{0}\" from disk.",
     "Toast.TextureReset": "Cleared image mappings for \"{0}\".",
     "Toast.PatchAppliedTexturesSuccess": "Applied image patch to \"{0}\" ({1}, {2} texture(s)).",
-    "Nav.Translation": "Mongolian Translation",
+    "Nav.Translation": "Монгол Translation",
     "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
     "Editor.Open": "Open CSV",
     "Editor.Save": "Save",

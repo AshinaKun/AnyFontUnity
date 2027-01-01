@@ -3,6 +3,9 @@ using System.IO;
 using System.Windows.Input;
 using AnyFontUnity.Core.Translation;
 using Microsoft.Win32;
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows.Threading;
 
 namespace AnyFontUnity.UI.ViewModels;
 
@@ -114,6 +117,17 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand FixAllCommand { get; }
     public ICommand AddRowCommand { get; }
     public ICommand CheckSpellingCommand { get; }
+    public ICommand AutoTranslateCommand { get; }
+    public ICommand ToggleWatchCommand { get; }
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private readonly DispatcherTimer _watchTimer;
+    private bool _watching;
+    private bool _autoBusy;
+
+    public string WatchButtonText => _watching
+        ? "⏸ Stop watching game folder"
+        : "👀 Watch game folder (auto)";
 
     public TranslationEditorViewModel()
     {
@@ -128,6 +142,127 @@ public sealed class TranslationEditorViewModel : ObservableObject
             RefreshSummary();
         });
         CheckSpellingCommand = new RelayCommand(CheckSpelling);
+        AutoTranslateCommand = new RelayCommand(() => _ = AutoTranslateRowsAsync());
+        ToggleWatchCommand = new RelayCommand(ToggleWatch);
+        _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _watchTimer.Tick += async (_, _) => await WatchTickAsync();
+    }
+
+    /// <summary>
+    /// Unity-AutoTranslator style machine translation: sends untranslated
+    /// English strings to Google Translate (en -> mn), grammar-fixes the
+    /// result with the Mongol zuv bichih rules, and fills the rows.
+    /// </summary>
+    private async Task<string?> MachineTranslateAsync(string english)
+    {
+        try
+        {
+            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=mn&dt=t&q="
+                         + Uri.EscapeDataString(english);
+            string json = await Http.GetStringAsync(url);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            var parts = new List<string>();
+            foreach (JsonElement segment in doc.RootElement[0].EnumerateArray())
+            {
+                if (segment.GetArrayLength() > 0 && segment[0].ValueKind == JsonValueKind.String)
+                {
+                    parts.Add(segment[0].GetString() ?? string.Empty);
+                }
+            }
+            string translated = string.Concat(parts).Trim();
+            return translated.Length == 0 ? null : MongolianGrammarValidator.Fix(translated);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task AutoTranslateRowsAsync()
+    {
+        if (_autoBusy) return;
+        var pending = Rows.Where(r => !string.IsNullOrWhiteSpace(r.Source)
+                                      && string.IsNullOrWhiteSpace(r.Mongolian)).ToList();
+        if (pending.Count == 0)
+        {
+            Status = "Nothing untranslated. Import untranslated-mn.txt from the game, or play with Watch mode on.";
+            return;
+        }
+        _autoBusy = true;
+        int done = 0;
+        try
+        {
+            foreach (TranslationRowViewModel row in pending)
+            {
+                Status = $"Auto-translating… {done}/{pending.Count}: {row.Source}";
+                string? translated = await MachineTranslateAsync(row.Source);
+                if (translated is not null)
+                {
+                    row.Mongolian = translated;
+                    done++;
+                }
+                await Task.Delay(120); // be gentle with the free endpoint
+            }
+            RefreshSummary();
+            Status = $"Auto-translated {done}/{pending.Count} strings. Review them, then Save — the game hot-reloads.";
+        }
+        finally
+        {
+            _autoBusy = false;
+        }
+    }
+
+    private void ToggleWatch()
+    {
+        if (_watching)
+        {
+            _watching = false;
+            _watchTimer.Stop();
+            OnPropertyChanged(nameof(WatchButtonText));
+            Status = "Watch mode off.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(FilePath))
+        {
+            Status = "First Open the game's AnyFontUnity\\translation-mn.csv (inside the game folder), then start Watch mode.";
+            return;
+        }
+        _watching = true;
+        _watchTimer.Start();
+        OnPropertyChanged(nameof(WatchButtonText));
+        Status = "Watching the game folder: new English strings will be auto-translated and saved automatically. Play the game!";
+    }
+
+    private async Task WatchTickAsync()
+    {
+        if (!_watching || _autoBusy || string.IsNullOrWhiteSpace(FilePath)) return;
+        string dir = Path.GetDirectoryName(FilePath) ?? string.Empty;
+        string untranslatedPath = Path.Combine(dir, "untranslated-mn.txt");
+        if (!File.Exists(untranslatedPath)) return;
+        try
+        {
+            var existing = new HashSet<string>(Rows.Select(r => r.Source), StringComparer.OrdinalIgnoreCase);
+            int added = 0;
+            foreach (string line in File.ReadAllLines(untranslatedPath))
+            {
+                string source = line.Trim().TrimEnd(',').Trim('"');
+                if (source.Length == 0 || !existing.Add(source)) continue;
+                var row = new TranslationRowViewModel { Source = source, Mongolian = string.Empty };
+                row.RefreshIssue();
+                Rows.Add(row);
+                added++;
+            }
+            if (added == 0) return;
+            RefreshSummary();
+            Status = $"Found {added} new string(s) from the game. Auto-translating…";
+            await AutoTranslateRowsAsync();
+            Save();
+            Status = $"Auto-translated and saved. The game will show Mongolian within a second. (Watching…)";
+        }
+        catch (Exception ex)
+        {
+            Status = $"Watch mode: {ex.Message}";
+        }
     }
 
     private void RefreshSummary()
