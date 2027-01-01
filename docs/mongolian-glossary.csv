@@ -1,104 +1,785 @@
 source,mongolian,context
+Abilities,Чадварууд,HUD
+Ability,Чадвар,HUD
+About,Тухай,UI
+Accept,Зөвшөөрөх,UI
+Accessibility,Хүртээмж,Settings
+Account,Бүртгэл,UI
+Achievement Unlocked,Амжилт нээгдлээ,Menu
+Achievements,Амжилтууд,Menu
+Add,Нэмэх,UI
+Add Friend,Найз нэмэх,Social
+Address,Хаяг,UI
+Adventure,Адал явдал,Mode
+Age,Нас,Character
+Agility,Шуурхай байдал,Stats
+Agree,Зөвшөөрөх,UI
+Aim,Онилох,HUD
+All,Бүгд,UI
+All progress will be lost,Бүх явц алга болно,System
+Allies,Нөхдүүд,Character
+Ally,Нөхөр,Character
+Ammo,Сум,HUD
+Ammunition,Сум,HUD
+Amount,Хэмжээ,Shop
+Amulet,Сахиус,Items
+Anti-Aliasing,Ирмэг зөөлрүүлэх,Settings
+Appearance,Гадаад төрх,Character
 Apply,Хэрэглэх,
+Archer,Харваач,Class
+Are you sure you want to quit?,Та үнэхээр гарах уу?,System
 Are you sure?,Та итгэлтэй байна уу?,
+Area,Талбай,Menu
 Armor,Хуяг,
+Arrow,Сум,Items
+Arrows,Сумнууд,Items
 Attack,Довтлох,
+Attack Power,Довтолгооны хүч,Stats
 Audio,Дуу,Settings
+Auto Save,Автомат хадгалах,Settings
+Autosave,Автомат хадгалах,Settings
+Autumn,Намар,Time
+Available,Боломжтой,UI
+Axe,Сүх,Items
 Back,Буцах,
+Backup,Нөөцлөх,UI
+Backward,Хойш,Direction
+Banned,Хориглогдлоо,Multiplayer
+Barbarian,Зэрлэг дайчин,Class
+Base,Бааз,World
+Battle Royale,Сүүлчийн амьд үлдэгч,Mode
+Bear,Баавгай,Animals
+Belt,Бүс,Items
+Best Score,Шилдэг оноо,Menu
+Better Luck Next Time,Дараагийн удаа аз таарна,System
+Bindings,Тохиргоо,Settings
+Bird,Шувуу,Animals
+Birthday,Төрсөн өдөр,UI
+Blacksmith,Дархан,World
+Block,Хориглох,HUD
+Block Player,Тоглогчийг хаах,Social
+Blocked,Хориглогдлоо,HUD
+Bonus,Урамшуулал,Menu
+Boots,Гутал,Items
+Boss,Дарга,Character
+Bow,Нум,Items
+Boy,Хөвгүүн,People
+Bread,Талх,Items
+Bridge,Гүүр,World
+Brightness,Гэрэлтүүлэг,Settings
+Brother,Ах,People
+Burning,Шатаж байна,HUD
 Buy,Худалдаж авах,
+Buy All,Бүгдийг авах,Shop
+Camel,Тэмээ,Animals
+Camera,Камер,Settings
+Camp,Буудал,World
+Campaign,Аян,Menu
 Cancel,Цуцлах,
+Capital,Нийслэл,World
+Captain,Ахмад,People
+Capture the Flag,Туг булаах,Mode
+Castle,Цайз,World
+Casual,Энгийн,Difficulty
+Cat,Муур,Animals
+Cave,Агуй,World
+Chapter,Бүлэг,Menu
 Character,Дүр,
+Charisma,Сэтгэл татах чадвар,Stats
+Chat,Чат,Social
 Checkpoint,Хяналтын цэг,
+Checkpoint Reached,Хяналтын цэгт хүрлээ,HUD
+Chest,Авдар,Items
+Chicken,Тахиа,Animals
+Chief,Ахлагч,People
+Child,Хүүхэд,People
+Choose,Сонгох,Menu
+Church,Сүм,World
+City,Хот,World
+Claim,Авах,Menu
+Claim Reward,Шагнал авах,Menu
+Clan,Овог,Character
+Class,Ангилал,Character
+Clear,Цэвэрлэх,UI
+Clear All,Бүгдийг цэвэрлэх,UI
+Click to Continue,Үргэлжлүүлэхийн тулд дарна уу,System
+Cloak,Нөмрөг,Items
+Close,Хаах,Menu
+Cloud,Үүл,Weather
+Co-op,Хамтын,Mode
+Codex,Мэдээллийн сан,HUD
+Coins,Зоос,HUD
+Collect,Цуглуулах,HUD
+Collected,Цуглуулсан,HUD
+Colorblind Mode,Өнгө ялгадаггүй горим,Settings
+Come here,Энд ир,Dialogue
+Coming Soon,Удахгүй ирнэ,UI
+Common,Энгийн,Items
+Compass,Луужин,Settings
 Confirm,Баталгаажуулах,
+Congratulations,Баяр хүргэе,System
 Connect,Холбогдох,
+Connected,Холбогдлоо,System
+Connecting,Холбогдож байна,System
+Connection Failed,Холболт амжилтгүй,System
+Connection Lost,Холболт тасарлаа,Multiplayer
+Constitution,Биеийн тэсвэр,Stats
 Continue,Үргэлжлүүлэх,Main menu
+Continue Game,Тоглоомыг үргэлжлүүлэх,Menu
+Continue?,Үргэлжлүүлэх үү?,System
+Contrast,Тодрол,Settings
+Controller,Удирдлага,Settings
 Controls,Удирдлага,Settings
+Cooldown,Хөрөх хугацаа,HUD
+Cooperative,Хамтын,Mode
+Copper,Зэс,Items
+Copy,Хуулах,UI
+Cost,Өртөг,Shop
+Country,Улс,UI
+Cow,Үхэр,Animals
+Craft,Үйлдвэрлэх,Shop
+Crafting,Үйлдвэрлэл,Shop
+Create,Үүсгэх,Menu
+Create Character,Дүр үүсгэх,Menu
+Create Room,Өрөө үүсгэх,Multiplayer
+Creative,Бүтээлч,Mode
+Creature,Амьтан,Character
 Credits,Бүтээгчид,
+Critical Chance,Ноцтой цохилтын магадлал,Stats
+Critical Health,Амь аюултай бага,HUD
+Critical Hit,Ноцтой цохилт,HUD
+Crosshair,Хараа,Settings
+Crouch,Бөхийх,HUD
+Crystal,Болор,HUD
+Custom,Өөрийн,Settings
+Dagger,Хутга,Items
+Daily Reward,Өдрийн шагнал,Menu
+Damage,Хохирол,HUD
+Danger Zone,Аюултай бүс,World
+Dash,Шургах,HUD
+Date,Огноо,UI
+Daughter,Охин,People
+Day,Өдөр,Time
+Deathmatch,Тулаан,Mode
+Decline,Татгалзах,UI
+Deer,Буга,Animals
+Defaults,Анхны тохиргоо,Settings
 Defeat,Ялагдал,
 Defend,Хамгаалах,
+Defense,Хамгаалалт,Stats
 Delete,Устгах,
+Delete Save?,Хадгалалтыг устгах уу?,System
+Depth of Field,Талбайн гүн,Settings
+Description,Тайлбар,UI
+Desert,Цөл,World
+Destination,Очих газар,Menu
+Details,Дэлгэрэнгүй,UI
+Dexterity,Уран чадвар,Stats
+Diamond,Алмааз,Items
 Difficulty,Хүндрэл,Settings
+Disabled,Идэвхгүй,Settings
+Disagree,Зөвшөөрөхгүй,UI
 Disconnect,Холболтыг салгах,
+Disconnected,Холболт саллаа,Multiplayer
+Discount,Хямдрал,Shop
+Discover,Нээх,World
+Discovered,Нээгдлээ,World
+Display,Дэлгэц,Settings
+Dodge,Зайлсхийх,HUD
+Dog,Нохой,Animals
+Done,Болсон,Menu
+Door,Хаалга,World
+Down,Доош,Direction
 Download,Татах,
+Downloading,Татаж байна,System
+Dragon,Луу,Animals
+Draw,Тэнцээ,Multiplayer
+Drink,Ундаа,Items
+Drop,Хаях,HUD
+Dungeon,Газар доорх,World
+Eagle,Бүргэд,Animals
+East,Зүүн,Direction
 Easy,Хялбар,
+Edit,Засварлах,UI
+Effects,Эффектүүд,Settings
+Elder,Ахмад,People
+Elixir,Эликсир,Items
+Email,И-мэйл,UI
+Emerald,Маргад,Items
+Emote,Сэтгэл хөдлөл,Social
+Empty Slot,Хоосон байр,Menu
+Enabled,Идэвхтэй,Settings
+Ends In,Дуусахад,UI
 Enemy,Дайсан,
+Energy,Эрчим хүч,HUD
+Entrance,Орох хаалга,World
+Epic,Туульс,Items
+Episode,Анги,Menu
+Equip,Зүүх,HUD
+Equipment,Тоног төхөөрөмж,Items
+Equipped,Зүүсэн,HUD
 Error,Алдаа,
+Evening,Орой,Time
+Event,Үйл явдал,UI
+Events,Үйл явдлууд,UI
+Excuse me,Уучлаарай,Dialogue
 Exit,Гарах,
+Exit Game,Тоглоомоос гарах,Menu
+Exit Point,Гарах цэг,World
+Experience,Туршлага,HUD
+Experience Points,Туршлагын оноо,HUD
+Expert,Мэргэжлийн,Difficulty
+Explore,Судлах,World
+Export,Экспортлох,UI
+Extras,Нэмэлт зүйлс,Menu
+Eyes,Нүд,Character
+Face,Нүүр,Character
+Faction,Бүлэглэл,Character
 Failed,Амжилтгүй,
+Family,Гэр бүл,People
+Farm,Ферм,World
+Fast Travel,Хурдан аялал,World
+Father,Аав,People
+Favorite,Дуртай,UI
+Favorites,Дуртай зүйлс,UI
+Female,Эмэгтэй,Character
+Field of View,Харааны талбай,Settings
+Filter,Шүүлтүүр,UI
+Finish,Дуусгах,Menu
+Fire,Галлах,HUD
+Fish,Загас,Items
+Fog,Манан,Weather
+Follow me,Намайг дагаарай,Dialogue
+Food,Хоол,Items
+Forest,Ой,World
+Forward,Урагш,Direction
+Fox,Үнэг,Animals
+FPS,FPS,Settings
+Frame Rate,Кадрын хурд,Settings
+Free,Үнэгүй,Shop
 Friend,Найз,
+Friends,Найзууд,Social
+Frozen,Хөлдсөн,HUD
+Fruit,Жимс,Items
 Fullscreen,Бүтэн дэлгэц,Settings
+Gallery,Зургийн цомог,Menu
+Game Mode,Тоглоомын горим,Menu
 Game Over,Тоглоом дууслаа,
+Game Saved,Тоглоом хадгалагдлаа,Settings
+Gamepad,Геймпад,Settings
+Gameplay,Тоглоомын явц,Settings
+Gamma,Гамма,Settings
+Gate,Хаалга,World
+Gems,Эрдэнийн чулуу,HUD
+Gender,Хүйс,Character
+General,Ерөнхий,Settings
+Girl,Охин,People
+Gloves,Бээлий,Items
+Go,Яв,Dialogue
+Goat,Ямаа,Animals
 Gold,Алт,
+Good evening,Оройн мэнд,Dialogue
+Good Game,Сайн тоглолт,System
+Good Luck,Амжилт хүсье,System
+Good morning,Өглөөний мэнд,Dialogue
+Good night,Сайхан амраарай,Dialogue
 Goodbye,Баяртай,
+Goodbye for now,Одоогоор баяртай,Dialogue
 Graphics,График,Settings
+Guard,Хамгаалагч,People
+Guest,Зочин,UI
+Guild,Гильд,Character
+Gun,Буу,Items
+Hair,Үс,Character
+Hammer,Алх,Items
 Hard,Хэцүү,
+Hardcore,Хатуу,Difficulty
+Heal,Эмчлэх,HUD
+Healer,Эмчлэгч,Class
+Healing,Эмчилж байна,HUD
 Health,Эрүүл мэнд,
+Health Points,Амьдралын оноо,HUD
+Health Potion,Эрүүл мэндийн ундаа,Items
 Hello,Сайн байна уу,
+Helmet,Дуулга,Items
 Help,Тусламж,
+Help me,Надад туслаач,Dialogue
+Herb,Эмийн ургамал,Items
+Hero,Баатар,Character
+Hide,Нуух,Settings
+High,Өндөр,Settings
+High Score,Хамгийн өндөр оноо,Menu
+Hint,Сэжүүр,HUD
+History,Түүх,UI
+Hold,Барьж байх,HUD
 Home,Гэр,
 Horse,Морь,
+Host,Зохион байгуулагч,Multiplayer
+Hour,Цаг,Time
+How are you?,Та сайн байна уу?,Dialogue
+HP,HP,HUD
+HUD,Дэлгэцийн мэдээлэл,Settings
+Hunter,Анчин,Class
+Hurry,Яараарай,Dialogue
+I Agree,Би зөвшөөрч байна,UI
+I don't know,Би мэдэхгүй,Dialogue
+I see,Ойлголоо,Dialogue
+I understand,Би ойлголоо,Dialogue
+I'm fine,Би зүгээр,Dialogue
+Import,Импортлох,UI
+In Stock,Нөөцтэй,UI
+Info,Мэдээлэл,UI
+Information,Мэдээлэл,UI
+Inn,Дэн буудал,World
+Inside,Дотор,Direction
 Install,Суулгах,
+Installing,Суулгаж байна,System
+Intelligence,Оюун ухаан,Stats
 Interact,Харилцах,
 Inventory,Эд зүйлс,
+Inventory Full,Эд зүйлс дүүрсэн,Shop
+Invert Y,Y тэнхлэгийг эргүүлэх,Settings
+Invite,Урих,Multiplayer
+Invite Friend,Найзыг урих,Multiplayer
+Iron,Төмөр,Items
+Island,Арал,World
 Item,Эд зүйл,
+Items,Эд зүйлс,Items
+Join,Нэгдэх,Multiplayer
+Join Game,Тоглоомд нэгдэх,Multiplayer
+Journal,Тэмдэглэл,HUD
 Jump,Үсрэх,
+Key,Түлхүүр,HUD
+Key Bindings,Товчлуурын тохиргоо,Settings
+Key Required,Түлхүүр хэрэгтэй,HUD
 Keyboard,Гар,Settings
+Kicked,Хөөгдлөө,Multiplayer
+King,Хаан,People
+Knife,Хутга,Items
+Knight,Баатар,Class
+Lady,Хатагтай,People
+Lake,Нуур,World
 Language,Хэл,Settings
+Latency,Хоцрогдол,Multiplayer
+Leaderboard,Шилдэгүүдийн жагсаалт,Menu
+Left,Зүүн,Direction
+Legendary,Домогт,Items
+Less,Бага,UI
+Let's go,Явцгаая,Dialogue
 Level,Түвшин,
+Level Up,Түвшин ахилаа,HUD
+Life,Амь,HUD
+Lightning,Цахилгаан,Weather
+Limited Time,Хязгаарлагдмал хугацаа,UI
+Lives,Амь,HUD
 Load,Ачаалах,
+Load Checkpoint,Хяналтын цэгээс ачаалах,Menu
+Load Failed,Ачаалах амжилтгүй,Settings
 Load Game,Тоглоом ачаалах,Main menu
 Loading,Ачаалж байна,
+Loading...,Ачаалж байна...,System
+Lobby,Лобби,Multiplayer
+Location,Байршил,Menu
+Locked,Түгжээтэй,HUD
 Login,Нэвтрэх,
 Logout,Гарах,
+Look,Харах,HUD
+Look out,Болгоомжтой,Dialogue
+Loot,Олз,Items
+Lord,Эрхэм,People
+Loser,Ялагдагч,Multiplayer
+Low,Бага,Settings
+Low Health,Амь бага байна,HUD
+Luck,Аз,Stats
+Mace,Гуя,Items
+Mage,Шидтэн,Class
+Magic,Ид шид,HUD
+Magic Power,Ид шидийн хүч,Stats
+Main Menu,Үндсэн цэс,Menu
+Main Quest,Үндсэн даалгавар,HUD
+Male,Эрэгтэй,Character
+Man,Эр хүн,People
+Mana,Мана,HUD
+Mana Potion,Мана ундаа,Items
 Map,Газрын зураг,
+Market,Зах,World
+Master,Багш,People
+Master Volume,Ерөнхий дуу,Settings
+Match,Тоглолт,Multiplayer
+Match Found,Тоглолт олдлоо,Multiplayer
+Matchmaking,Тоглолт тааруулах,Multiplayer
+Material,Материал,Items
+Materials,Материалууд,Items
+Maybe,Магадгүй,Dialogue
+Meat,Мах,Items
+Medium,Дунд,Settings
+Merchant,Худалдаач,People
+Message,Зурвас,Social
+Mine,Уурхай,World
+Minimap,Жижиг газрын зураг,Settings
+Minute,Минут,Time
+Miss,Оносонгүй,HUD
 Mission,Даалгавар,
 Money,Мөнгө,
+Monster,Мангас,Character
+Month,Сар,Time
+Moon,Сар,Weather
+More,Илүү,UI
+Morning,Өглөө,Time
+Mother,Ээж,People
+Motion Blur,Хөдөлгөөний бүдэгрэл,Settings
 Mountain,Уул,
 Mouse,Хулгана,Settings
+Mouse Sensitivity,Хулганы мэдрэмж,Settings
+Move,Хөдлөх,HUD
+MP,MP,HUD
 Multiplayer,Олон тоглогч,
 Music,Хөгжим,Settings
+Music Volume,Хөгжмийн дуу,Settings
+Mute,Дуугүй болгох,Settings
+Name,Нэр,Character
+Name (A-Z),Нэр (А-Я),UI
+Necklace,Зүүлт,Items
+Necromancer,Үхэгсдийг дуудаж,Class
+Network Error,Сүлжээний алдаа,System
+New,Шинэ,Menu
+New Area Discovered,Шинэ талбай нээгдлээ,System
 New Game,Шинэ тоглоом,Main menu
+New Item,Шинэ эд зүйл,System
+New Objective,Шинэ зорилго,HUD
+New Quest,Шинэ даалгавар,HUD
+New Record,Шинэ рекорд,System
+New Skill,Шинэ чадвар,System
+New Version Available,Шинэ хувилбар байна,System
+New Weapon,Шинэ зэвсэг,System
+Newest,Хамгийн шинэ,UI
+News,Мэдээ,UI
+Next,Дараах,Menu
+Night,Шөнө,Time
+Nightmare,Аймшигт,Difficulty
 No,Үгүй,
+"No, thank you","Үгүй, баярлалаа",Dialogue
+None,Байхгүй,UI
 Normal,Энгийн,
+North,Хойд,Direction
+Not Enough Gold,Алт хүрэхгүй байна,Shop
+Not Enough Money,Мөнгө хүрэхгүй байна,Shop
+Not Owned,Эзэмшээгүй,UI
+Not Ready,Бэлэн биш,HUD
+Not Ready Yet,Одоогоор бэлэн биш,Multiplayer
+NPC,NPC,Character
+Objective,Зорилго,HUD
+Objective Complete,Зорилго биеллээ,HUD
+Objectives,Зорилгууд,HUD
+Ocean,Далай,World
+Of course,Мэдээж,Dialogue
+Off,Унтраалттай,Settings
 Offline,Оффлайн,
 OK,За,
+Oldest,Хамгийн хуучин,UI
+On,Асаалттай,Settings
 Online,Онлайн,
+Open,Нээх,Menu
+Open Door,Хаалга нээх,HUD
 Options,Сонголтууд,Main menu
+Other,Бусад,UI
+Out of Ammo,Сум дууслаа,HUD
+Out of Stock,Нөөц дууссан,UI
+Outside,Гадаа,Direction
+Over here,Энд байна,Dialogue
+Over there,Тэнд байна,Dialogue
+Overwrite,Дарж бичих,System
+Overwrite Save?,Хадгалалтыг дарж бичих үү?,System
+Owned,Эзэмшсэн,UI
+Paladin,Паладин,Class
+Parry,Цохилтыг няцаах,HUD
+Party,Баг,Character
 Password,Нууц үг,
+Paste,Буулгах,UI
+Path,Жимийн зам,World
 Pause,Түр зогсоох,
+Pause Menu,Түр зогсоох цэс,Menu
+Personal Best,Хувийн шилдэг,System
+Phone,Утас,UI
+Pick Up,Авах,HUD
+Pig,Гахай,Animals
+Ping,Пинг,Multiplayer
+Pistol,Гар буу,Items
 Play,Тоглох,
+Play as Guest,Зочоор тоглох,UI
 Player,Тоглогч,
+Players,Тоглогчид,Multiplayer
+Please,Гуйя,Dialogue
 Please wait,Түр хүлээнэ үү,
+Please Wait...,Түр хүлээнэ үү...,System
+Points,Оноо,HUD
+Poisoned,Хордсон,HUD
+Potion,Эмийн ундаа,Items
+Press,Дарна уу,HUD
 Press any key to continue,Үргэлжлүүлэхийн тулд ямар нэг товч дарна уу,
+Press Enter,Enter дарна уу,System
+Press Start,Start дарна уу,System
+Previous,Өмнөх,Menu
+Price,Үнэ,Shop
+Priest,Санваартан,Class
+Prince,Хунтайж,People
+Princess,Гүнж,People
+Privacy Policy,Нууцлалын бодлого,UI
+Profile,Профайл,Menu
+Profiles,Профайлууд,Menu
+Quality,Чанар,Settings
+Quantity,Тоо хэмжээ,Shop
+Queen,Хатан,People
 Quest,Даалгавар,
+Quest Complete,Даалгавар биеллээ,HUD
+Quest Failed,Даалгавар амжилтгүй,HUD
+Quest Log,Даалгаврын тэмдэглэл,HUD
 Quit,Гарах,
+Quit Game,Тоглоомоос гарах,Menu
+Quit to Menu,Цэс рүү гарах,Menu
+Rabbit,Туулай,Animals
+Race,Үндэстэн,Character
+Rain,Бороо,Weather
+Rank,Цол,Character
+Rare,Ховор,Items
+Ready,Бэлэн,HUD
+Ready Check,Бэлэн шалгалт,Multiplayer
+Recent,Сүүлийн,UI
+Recipe,Жор,Shop
+Reconnect,Дахин холбогдох,Multiplayer
+Reconnecting,Дахин холбогдож байна,Multiplayer
+Records,Рекордууд,Menu
+Reflections,Тусгал,Settings
+Region,Бүс нутаг,UI
+Register,Бүртгүүлэх,UI
+Release,Тавь,HUD
+Reload,Дахин цэнэглэх,HUD
+Remaining,Үлдсэн,HUD
+Remove,Хасах,UI
+Rename,Нэр солих,UI
+Repair,Засварлах,Shop
+Report,Мэдээлэх,Social
+Reputation,Нэр хүнд,Character
 Reset,Дахин тохируулах,
+Resistance,Тэсвэр,Stats
 Resolution,Дэлгэцийн нягтрал,Settings
+Respawn,Дахин төрөх,HUD
+Restart,Дахин эхлүүлэх,Menu
+Restart Level,Түвшинг дахин эхлүүлэх,Menu
+Restart Required,Дахин эхлүүлэх шаардлагатай,System
+Restore,Сэргээх,UI
+Restore Defaults,Анхны тохиргоог сэргээх,Settings
 Resume,Үргэлжлүүлэх,
+Retry,Дахин оролдох,Menu
+Retry?,Дахин оролдох уу?,System
+Return,Буцах,Menu
+Return to Menu,Цэс рүү буцах,Menu
+Revive,Амьдруулах,HUD
+Reward,Шагнал,Menu
+Rewards,Шагналууд,Menu
+Rifle,Галт буу,Items
+Right,Баруун,Direction
+Ring,Бөгж,Items
 River,Гол,
+Road,Зам,World
+Rogue,Хулгайч,Class
+Room,Өрөө,Multiplayer
+Round,Үе,Multiplayer
+Ruby,Бадмаараг,Items
 Run,Гүйх,
+Safe Zone,Аюулгүй бүс,World
+Sale,Хямдрал,Shop
+Sandbox,Чөлөөт,Mode
+Sapphire,Нил эрдэнэ,Items
 Save,Хадгалах,
+Save and Exit,Хадгалаад гарах,Menu
+Save Failed,Хадгалах амжилтгүй,Settings
 Save Game,Тоглоом хадгалах,Main menu
+Save Slot,Хадгалах байр,Menu
+Saved,Хадгалагдлаа,Settings
+Saving,Хадгалж байна,Settings
 Score,Оноо,
+Sea,Тэнгис,World
+Search,Хайх,UI
+Searching,Хайж байна,Multiplayer
+Searching for match,Тоглолт хайж байна,Multiplayer
+Season,Улирал,Time
+Second,Секунд,Time
+See you later,Дараа уулзъя,Dialogue
+See you soon,Удахгүй уулзъя,Dialogue
+Select,Сонгох,Menu
+Select Character,Дүр сонгох,Menu
 Sell,Зарах,
+Sell All,Бүгдийг зарах,Shop
+Send,Илгээх,Social
+Sensitivity,Мэдрэмж,Settings
 Server,Сервер,
+Server Error,Серверийн алдаа,System
 Settings,Тохиргоо,Main menu
+SFX Volume,Эффектийн дуу,Settings
+Shadow Quality,Сүүдрийн чанар,Settings
+Share,Хуваалцах,UI
+Sheep,Хонь,Animals
+Shield,Бамбай,Items
+Shoot,Буудах,HUD
 Shop,Дэлгүүр,
+Show,Харуулах,Settings
+Show FPS,FPS харуулах,Settings
+Side Quest,Хажуугийн даалгавар,HUD
+Sign In,Нэвтрэх,UI
+Sign Up,Бүртгүүлэх,UI
+Silver,Мөнгө,Items
 Single Player,Ганц тоглогч,
+Sir,Ноён,People
+Sister,Эгч,People
+Skill,Ур чадвар,HUD
+Skill Tree,Чадварын мод,HUD
+Skills,Ур чадварууд,HUD
+Skin,Арьс,Character
+Skip,Алгасах,Menu
+Slot,Байр,Menu
+Snake,Могой,Animals
+Snow,Цас,Weather
+Sold Out,Дууссан,Shop
+Soldier,Цэрэг,People
+Something went wrong,Ямар нэг зүйл буруу боллоо,System
+Son,Хүү,People
+Sorry,Уучлаарай,Dialogue
+Sort,Эрэмбэлэх,UI
+Sort By,Эрэмбэлэх,UI
 Sound Effects,Дууны эффект,Settings
+South,Өмнөд,Direction
+Spear,Жад,Items
+Special Attack,Тусгай довтолгоо,HUD
+Special Event,Тусгай үйл явдал,UI
+Spectate,Үзэх,Multiplayer
+Spectator,Үзэгч,Multiplayer
+Speed,Хурд,Stats
+Spell,Шид,HUD
+Spells,Шидүүд,HUD
+Spider,Аалз,Animals
+Spring,Хавар,Time
+Sprint,Хурдлах,HUD
+Staff,Таяг,Items
+Stage,Шат,Menu
+Stamina,Тэсвэр,HUD
+Star,Од,Weather
 Start,Эхлэх,
+Start Game,Тоглоом эхлүүлэх,Menu
+Starts In,Эхлэхэд,UI
+Statistics,Статистик,Menu
+Stats,Үзүүлэлтүүд,Menu
+Steel,Ган,Items
+Stone,Чулуу,Items
+Stop,Зогс,Dialogue
+Storm,Шуурга,Weather
+Story,Түүх,Difficulty
+Story Mode,Түүхэн горим,Menu
+Strength,Хүч,Stats
+Student,Сурагч,People
+Stunned,Ухаан алдсан,HUD
+Subtitle,Хадмал,Settings
+Subtitles,Хадмал орчуулга,Settings
 Success,Амжилттай,
+Summer,Зун,Time
+Sun,Нар,Weather
+Support,Дэмжлэг,Class
+Survival,Амьд үлдэх,Mode
+Sword,Сэлэм,Items
 Talk,Ярилцах,
+Tank,Танк,Class
+Tap to Continue,Үргэлжлүүлэхийн тулд хүрнэ үү,System
+Tavern,Гуанз,World
+Teacher,Багш,People
+Team,Баг,Character
+Team Deathmatch,Багийн тулаан,Mode
+Temple,Сүм,World
+Terms of Service,Үйлчилгээний нөхцөл,UI
+Texture Quality,Текстурын чанар,Settings
 Thank you,Баярлалаа,
+Thank You For Playing,Тоглосонд баярлалаа,System
+Thanks for playing,Тоглосонд баярлалаа,System
+This action cannot be undone,Энэ үйлдлийг буцаах боломжгүй,System
+Thunder,Аянга,Weather
+Tie,Тэнцээ,Multiplayer
+Time,Цаг,HUD
+Time Left,Үлдсэн цаг,HUD
+Timer,Цаг хэмжигч,HUD
+Tip,Зөвлөгөө,HUD
+Tips,Зөвлөгөөнүүд,HUD
+Title,Цол,Character
+Today,Өнөөдөр,Time
+Tomorrow,Маргааш,Time
+Total,Нийт,Shop
+Tower,Цамхаг,World
+Town,Хотхон,World
+Travel,Аялах,World
+Treasure,Эрдэнэ,Items
+Try Again,Дахин оролдоно уу,System
 Tutorial,Заавар,
+Tutorial Complete,Заавар дууслаа,HUD
+Ultimate,Эцсийн чадвар,HUD
+Ultra,Хэт өндөр,Settings
+Unavailable,Боломжгүй,UI
+Uncommon,Ховорхон,Items
+Unequip,Тайлах,HUD
+Unknown Error,Тодорхойгүй алдаа,System
+Unlocked,Нээгдсэн,HUD
+Unmute,Дууг нээх,Settings
+Unsaved Progress,Хадгалаагүй явц,System
+Up,Дээш,Direction
 Update,Шинэчлэх,
+Update Available,Шинэчлэл байна,System
+Updating,Шинэчилж байна,System
+Upgrade,Сайжруулах,Shop
+Upgrades,Сайжруулалтууд,Shop
+Use,Хэрэглэх,HUD
 Username,Хэрэглэгчийн нэр,
+Vegetable,Ногоо,Items
 Version,Хувилбар,
+Versus,Эсрэг,Mode
+Very Easy,Маш хялбар,Difficulty
+Very Low,Маш бага,Settings
 Victory,Ялалт,
+Village,Тосгон,World
+Villain,Муу дүр,Character
+Voice Chat,Дуут чат,Social
+Voice Volume,Хоолойн дуу,Settings
 Volume,Дууны хэмжээ,Settings
+VSync,VSync,Settings
+Wait,Хүлээгээрэй,Dialogue
+Waiting for players,Тоглогчдыг хүлээж байна,Multiplayer
 Walk,Алхах,
+Wall,Хана,World
+Wand,Шидэт саваа,Items
 Warning,Анхааруулга,
+Warrior,Дайчин,Class
+Watch out,Болгоомжтой,Dialogue
+Weakness,Сул тал,Stats
 Weapon,Зэвсэг,
+Weapon Equipped,Зэвсэг зүүлээ,HUD
+Weather,Цаг агаар,Weather
+Week,Долоо хоног,Time
+Welcome,Тавтай морил,System
+Welcome Back,Дахин тавтай морил,System
+Well Done,Сайн байна,System
+West,Баруун,Direction
+What happened?,Юу болсон бэ?,Dialogue
+Where am I?,Би хаана байна вэ?,Dialogue
+Who are you?,Та хэн бэ?,Dialogue
+Wind,Салхи,Weather
 Windowed,Цонхтой,Settings
+Winner,Ялагч,Multiplayer
+Winter,Өвөл,Time
+Wisdom,Мэргэн ухаан,Stats
+Wolf,Чоно,Animals
+Woman,Эмэгтэй,People
+Wood,Мод,Items
+World,Ертөнц,Menu
+XP,XP,HUD
+Year,Жил,Time
 Yes,Тийм,
+"Yes, please","Тийм, гуйя",Dialogue
+Yesterday,Өчигдөр,Time
 You died,Та үхлээ,
+Zone,Бүс,Menu

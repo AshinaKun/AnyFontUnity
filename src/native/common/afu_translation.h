@@ -12,7 +12,7 @@ class Logger;
 // Runtime Mongolian text translation.
 //
 // Dictionary layers, lowest priority first:
-//   1. Built-in English -> Mongolian game UI glossary (103 entries).
+//   1. Built-in English -> Mongolian game UI glossary (784 entries).
 //   2. <gameDir>/AnyFontUnity/translation-mn.csv  (source,mongolian[,context])
 //   3. <gameDir>/AnyFontUnity/translation-mn.json (flat {"source": "mongolian"})
 // User entries override built-in ones.

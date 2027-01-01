@@ -63,7 +63,7 @@ AnyFontUnity.Cli translate-mn --export-glossary glossary.csv
 AnyFontUnity.Cli translate-mn --file strings.txt --dict my-game.csv --out translated.txt
 ```
 
-- Built-in English → Mongolian glossary of ~100 common game-UI terms.
+- Built-in English → Mongolian glossary of 784 common game-UI terms.
 - Your CSV/JSON dictionary merges over the glossary (your entries win).
 - Placeholder validation warns when a translation drops `{0}`, `%s`,
   `<color>` tags, etc. — the most common fan-translation crash.

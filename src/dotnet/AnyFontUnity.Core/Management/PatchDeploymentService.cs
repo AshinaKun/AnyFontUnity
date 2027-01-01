@@ -702,7 +702,7 @@ public static class PatchDeploymentService
                 string dictPath = Path.Combine(afuDir, "translation-mn.csv");
                 if (!File.Exists(dictPath))
                 {
-                    File.WriteAllText(dictPath, new MongolianGameTranslator().ExportCsv());
+                    File.WriteAllText(dictPath, MongolianGameTranslator.CreateWithBuiltInGlossary().ExportCsv());
                 }
             }
             catch (Exception ex)
