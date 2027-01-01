@@ -7,6 +7,7 @@ using AnyFontUnity.Core.Detection;
 using AnyFontUnity.Core.Extraction;
 using AnyFontUnity.Core.Management;
 using AnyFontUnity.Core.Probing;
+using AnyFontUnity.Core.Translation;
 
 namespace AnyFontUnity.Cli;
 
@@ -39,6 +40,7 @@ internal static class Program
             "merge-inspect" => RunMergeInspect(args[1..]),
             "probe" => RunProbe(args[1..]),
             "apply" => RunApply(args[1..]),
+            "translate-mn" => RunTranslateMn(args[1..]),
             _ => PrintUsageAndFail()
         };
     }
@@ -724,6 +726,134 @@ internal static class Program
         return files.Count > 0 ? 0 : 1;
     }
 
+    /// <summary>
+    /// Mongolian game-translation dictionary tool.
+    /// Examples:
+    ///   translate-mn "New Game" "Settings"
+    ///   translate-mn --file strings.txt --dict my-game.csv --out translated.txt
+    ///   translate-mn --export-glossary glossary.csv
+    /// </summary>
+    private static int RunTranslateMn(string[] args)
+    {
+        bool asJson = false;
+        string? dictPath = null;
+        string? inputFile = null;
+        string? outPath = null;
+        string? exportGlossaryPath = null;
+        var texts = new List<string>();
+
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            bool NextValue(out string? value)
+            {
+                value = i + 1 < args.Length ? args[++i] : null;
+                return !string.IsNullOrEmpty(value);
+            }
+
+            switch (arg.ToLowerInvariant())
+            {
+                case "--json":
+                    asJson = true;
+                    break;
+                case "--dict":
+                    if (!NextValue(out dictPath)) { Console.Error.WriteLine("Error: --dict requires a .csv or .json path."); return 1; }
+                    break;
+                case "--file":
+                    if (!NextValue(out inputFile)) { Console.Error.WriteLine("Error: --file requires a text file path."); return 1; }
+                    break;
+                case "--out":
+                    if (!NextValue(out outPath)) { Console.Error.WriteLine("Error: --out requires a file path."); return 1; }
+                    break;
+                case "--export-glossary":
+                    if (!NextValue(out exportGlossaryPath)) { Console.Error.WriteLine("Error: --export-glossary requires a .csv or .json path."); return 1; }
+                    break;
+                default:
+                    texts.Add(arg);
+                    break;
+            }
+        }
+
+        MongolianGameTranslator translator = MongolianGameTranslator.CreateWithBuiltInGlossary();
+
+        if (!string.IsNullOrWhiteSpace(exportGlossaryPath))
+        {
+            string content = exportGlossaryPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                ? translator.ExportJson()
+                : translator.ExportCsv();
+            string fullPath = Path.GetFullPath(exportGlossaryPath);
+            string? dir = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllText(fullPath, content, Encoding.UTF8);
+            Console.WriteLine($"[TRANSLATE-MN OK] Exported {translator.Count} glossary entries to {fullPath}");
+            return 0;
+        }
+
+        if (!string.IsNullOrWhiteSpace(dictPath))
+        {
+            if (!File.Exists(dictPath))
+            {
+                Console.Error.WriteLine($"Error: Dictionary file does not exist: {dictPath}");
+                return 1;
+            }
+
+            string dictContent = File.ReadAllText(dictPath, Encoding.UTF8);
+            IReadOnlyList<TranslationEntry> userEntries = dictPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                ? MongolianGameTranslator.ImportJson(dictContent)
+                : MongolianGameTranslator.ImportCsv(dictContent);
+            translator.Merge(userEntries);
+        }
+
+        if (!string.IsNullOrWhiteSpace(inputFile))
+        {
+            if (!File.Exists(inputFile))
+            {
+                Console.Error.WriteLine($"Error: Input file does not exist: {inputFile}");
+                return 1;
+            }
+
+            texts.AddRange(File.ReadAllLines(inputFile, Encoding.UTF8));
+        }
+
+        if (texts.Count == 0)
+        {
+            return PrintUsageAndFail();
+        }
+
+        IReadOnlyList<TranslationResult> results = translator.TranslateLines(texts);
+
+        if (!string.IsNullOrWhiteSpace(outPath))
+        {
+            string fullPath = Path.GetFullPath(outPath);
+            string? dir = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllLines(fullPath, results.Select(r => r.Mongolian), Encoding.UTF8);
+        }
+
+        if (asJson)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(results, JsonOptions));
+        }
+        else
+        {
+            foreach (TranslationResult result in results)
+            {
+                Console.WriteLine(result.Found
+                    ? $"{result.Source} => {result.Mongolian}"
+                    : $"{result.Source} => (not in dictionary)");
+                foreach (string warning in result.Warnings)
+                {
+                    Console.Error.WriteLine($"  warning: {warning}");
+                }
+            }
+
+            int found = results.Count(r => r.Found);
+            Console.WriteLine($"[TRANSLATE-MN] {found}/{results.Count} strings translated (dictionary: {translator.Count} entries).");
+        }
+
+        return 0;
+    }
+
     private static int PrintUsageAndFail()
     {
         PrintUsage();
@@ -742,5 +872,8 @@ internal static class Program
         Console.WriteLine("  AnyFontUnity.Cli merge-inspect <gamePath> [--inspect <inspect.json>] [--out <cacheRoot>] [--json]");
         Console.WriteLine("  AnyFontUnity.Cli probe <gamePath> [--core-root <coreDir>] [--out <cacheRoot>] [--proxy <winhttp.dll|version.dll>] [--launch] [--timeout <sec>] [--keep-files] [--json]");
         Console.WriteLine("  AnyFontUnity.Cli apply <gamePath> [--profile <profile.json>] [--core-dir <coreDir>] [--proxy auto|winhttp.dll|version.dll] [--json]");
+        Console.WriteLine("  AnyFontUnity.Cli translate-mn \"New Game\" [\"Settings\" ...] [--dict <dictionary.csv|.json>] [--json]");
+        Console.WriteLine("  AnyFontUnity.Cli translate-mn --file <strings.txt> [--dict <dictionary.csv|.json>] [--out <translated.txt>]");
+        Console.WriteLine("  AnyFontUnity.Cli translate-mn --export-glossary <glossary.csv|.json>");
     }
 }

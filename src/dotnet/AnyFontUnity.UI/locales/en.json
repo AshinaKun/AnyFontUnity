@@ -166,7 +166,7 @@
     "Settings.ThemeLight": "Light",
 
     "Settings.LanguageTitle": "Interface Language",
-    "Settings.LanguageDescription": "Supports English, Tiếng Việt, 简体中文, Русский, 日本語, and 한국어. Drop additional *.json files into locales/ to add languages.",
+    "Settings.LanguageDescription": "Supports English, Tiếng Việt, 简体中文, Русский, 日本語, 한국어, and Монгол. Drop additional *.json files into locales/ to add languages.",
     "Settings.LanguageLabel": "Display Language",
     "Settings.LanguageAuthorFormat": "Author: {0} · Code: {1}",
     "Settings.OpenLocalesButton": "Open locales/ Folder",
@@ -404,6 +404,8 @@
     "FontPacks.Pack.Japanese.Desc": "Noto Sans JP, Noto Serif JP, DotGothic16 (Pixel), Yusei Magic, Dela Gothic One, M PLUS Rounded 1c, Reggae One.",
     "FontPacks.Pack.Korean.Title": "한국어 (Korean)",
     "FontPacks.Pack.Korean.Desc": "Noto Sans KR, Noto Serif KR, Gowun Batang, Single Day, Black Han Sans, Jua, Nanum Pen Script.",
+    "FontPacks.Pack.Mongolian.Title": "Монгол (Mongolian)",
+    "FontPacks.Pack.Mongolian.Desc": "Noto Sans, Noto Serif, Exo 2, Lora, Caveat, JetBrains Mono, Noto Sans Mongolian (traditional script).",
 
     "Author.RoleLabel": "Author",
     "Author.ReportBug": "Report Bug",

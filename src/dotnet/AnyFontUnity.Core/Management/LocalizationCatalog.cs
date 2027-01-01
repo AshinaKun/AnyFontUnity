@@ -26,7 +26,7 @@ public sealed record LocalePack(
 /// </summary>
 public sealed class LocalizationCatalog
 {
-    private static readonly string[] PreferredOrder = ["en", "vi", "zh-CN", "ru", "ja", "ko"];
+    private static readonly string[] PreferredOrder = ["en", "vi", "zh-CN", "ru", "ja", "ko", "mn"];
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

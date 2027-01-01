@@ -110,6 +110,7 @@ public sealed class AppSettingsStore
             "ru" => "ru",
             "ja" => "ja",
             "ko" => "ko",
+            "mn" => "mn",
             _ => "en"
         };
     }

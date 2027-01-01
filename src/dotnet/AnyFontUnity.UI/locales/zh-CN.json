@@ -404,6 +404,8 @@
     "FontPacks.Pack.Japanese.Desc": "Noto Sans JP, Noto Serif JP, DotGothic16 (像素), Yusei Magic, Dela Gothic One, M PLUS Rounded 1c, Reggae One。",
     "FontPacks.Pack.Korean.Title": "한국어（韩语）",
     "FontPacks.Pack.Korean.Desc": "Noto Sans KR, Noto Serif KR, Gowun Batang, Single Day, Black Han Sans, Jua, Nanum Pen Script。",
+    "FontPacks.Pack.Mongolian.Title": "Монгол (Mongolian)",
+    "FontPacks.Pack.Mongolian.Desc": "Noto Sans, Noto Serif, Exo 2, Lora, Caveat, JetBrains Mono, Noto Sans Mongolian (traditional script).",
 
     "Author.RoleLabel": "作者",
     "Author.ReportBug": "反馈错误",

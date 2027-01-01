@@ -156,13 +156,13 @@ public sealed class ManagementTests : IDisposable
     }
 
     [Fact]
-    public void LocalizationCatalog_AllSixShippedLocales_LoadWith100PercentKeyParity()
+    public void LocalizationCatalog_AllSevenShippedLocales_LoadWith100PercentKeyParity()
     {
         string localesDir = LocateSourceLocalesDirectory();
         LocalizationCatalog catalog = LocalizationCatalog.LoadFromDirectory(localesDir);
 
-        Assert.True(catalog.Locales.Count >= 6);
-        string[] requiredCodes = ["en", "vi", "zh-CN", "ru", "ja", "ko"];
+        Assert.True(catalog.Locales.Count >= 7);
+        string[] requiredCodes = ["en", "vi", "zh-CN", "ru", "ja", "ko", "mn"];
         foreach (string code in requiredCodes)
         {
             Assert.True(catalog.TryGetLocale(code, out LocalePack? pack), $"Missing shipped locale '{code}'.");

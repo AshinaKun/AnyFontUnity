@@ -168,6 +168,23 @@ public sealed class FontPackService
                 new("BlackHanSans-Regular.ttf", "Black Han Sans", "Bold Display", "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf", 975),
                 new("Jua-Regular.ttf", "Jua", "Rounded UI", "https://raw.githubusercontent.com/google/fonts/main/ofl/jua/Jua-Regular.ttf", 2070),
                 new("NanumPenScript-Regular.ttf", "Nanum Pen Script", "Pen Script", "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumpenscript/NanumPenScript-Regular.ttf", 3127)
+            ]),
+        new(
+            PackId: "mongolian",
+            TitleKey: "FontPacks.Pack.Mongolian.Title",
+            DescriptionKey: "FontPacks.Pack.Mongolian.Desc",
+            LanguageCodes: ["mn", "en"],
+            Fonts:
+            [
+                new("NotoSans[wdth,wght].ttf", "Noto Sans", "Sans", "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf", 2001),
+                new("NotoSerif[wdth,wght].ttf", "Noto Serif", "Serif", "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserif/NotoSerif%5Bwdth%2Cwght%5D.ttf", 1843),
+                new("Exo2[wght].ttf", "Exo 2", "Sci-Fi Sans", "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/Exo2%5Bwght%5D.ttf", 297),
+                new("Lora[wght].ttf", "Lora", "RPG Serif", "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf", 207),
+                new("Caveat[wght].ttf", "Caveat", "Handwritten", "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf", 394),
+                new("JetBrainsMono[wght].ttf", "JetBrains Mono", "Mono", "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf", 183),
+                // Traditional (vertical) Mongolian script. Experimental in Unity text engines:
+                // shaping/vertical layout support varies, so Cyrillic remains the recommended target.
+                new("NotoSansMongolian-Regular.ttf", "Noto Sans Mongolian", "Traditional Script", "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansmongolian/NotoSansMongolian-Regular.ttf", 379)
             ])
     ];
 

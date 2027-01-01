@@ -177,6 +177,14 @@ std::string BuildDefaultPrepopulateCharsetUtf8() {
     AppendUtf8Codepoint(out, 0x0490u, seen);
     AppendUtf8Codepoint(out, 0x0491u, seen);
 
+    // 2b. Mongolian Cyrillic: Ө/ө and Ү/ү live in Cyrillic Extended, outside
+    // the range above, plus the tugrik sign ₮.
+    AppendUtf8Codepoint(out, 0x04AEu, seen); // Ү
+    AppendUtf8Codepoint(out, 0x04AFu, seen); // ү
+    AppendUtf8Codepoint(out, 0x04E8u, seen); // Ө
+    AppendUtf8Codepoint(out, 0x04E9u, seen); // ө
+    AppendUtf8Codepoint(out, 0x20AEu, seen); // ₮
+
     // 3. Common typographic punctuation
     static constexpr uint32_t kPunctuation[] = {
         0x2013u, 0x2014u, 0x2018u, 0x2019u, 0x201Au, 0x201Cu, 0x201Du, 0x201Eu,

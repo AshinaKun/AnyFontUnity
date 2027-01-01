@@ -59,12 +59,12 @@ Most Unity games ship with static TextMeshPro atlases covering only ASCII or a l
 - **Image & UI sprite swapping (`Replace Images`):** Scans `Texture2D`, `Sprite`, `SpriteAtlas`, `NGUI UIAtlas`, `StreamingAssets`, and external `AssetBundles/` folders (including extensionless `UnityFS` bundles). Includes `Text / Buttons` and `Atlases` filters, transparent PNG export/import, automatic atlas recompositing, and GPU RAM swaps on Mono and IL2CPP (with a Win32 WIC fallback).
 - **Wide Unity coverage:** Works on **IL2CPP** and **Mono** (`mono.dll` legacy and `mono-2.0-bdwgc.dll`) in **x64** and **x86**, tested from Unity `5.3` through `6.4+` (`6000.x`).
 - **Multiple text engines:** Supports **TextMeshPro**, **Unity 6 TextCore / UI Toolkit**, **NGUI** (`UIFont` / `UILabel`), and **Legacy `UI.Text` / `TextMesh`**, including hybrid setups on the same screen.
-- **Per-font tuning:** Scale and line-height sliders, material cloning (keeps original outlines, shadows, and glow), reverse fallback for controller icons, and a built-in SDF atlas baker (`402` EN/VI/RU glyphs, up to `2048x2048`).
+- **Per-font tuning:** Scale and line-height sliders, material cloning (keeps original outlines, shadows, and glow), reverse fallback for controller icons, and a built-in SDF atlas baker (`407` EN/VI/RU/MN glyphs, up to `2048x2048`).
 - **Dual-proxy loader:** Deploys either `winhttp.dll` or `version.dll` to avoid conflicts with existing third-party DLLs or Windows compatibility shims.
 - **Static scanner & runtime merge:** Scans `.assets`, `data.unity3d`, `StreamingAssets`, and external `AssetBundles/` folders, automatically merges runtime-detected fonts from `inspect.json` / `core.log` (helpful when mods force built-in fonts like `Arial`), and checks glyph coverage (`?`), Cap-Height, and Baseline alignment before launching.
 - **Virtual OS font lookup:** Lets legacy `UI.Text` and OS font fallbacks load `.ttf`/`.otf` files straight from `AnyFontUnity/fonts/` without installing them into Windows.
-- **Optional OFL font packs:** 8 curated packs (`Latin/VI/RU`, `RPG & Fantasy`, `Pixel/Retro`, `Sci-Fi`, `Handwritten/Horror`, `ZH-CN`, `JA`, `KO`) downloadable from Google Fonts inside the app.
-- **Portable Windows app:** Self-contained win-x64 build (no `.NET Runtime` install needed) with 6 UI languages (`EN`, `VI`, `ZH-CN`, `RU`, `JA`, `KO`).
+- **Optional OFL font packs:** 9 curated packs (`Latin/VI/RU`, `RPG & Fantasy`, `Pixel/Retro`, `Sci-Fi`, `Handwritten/Horror`, `ZH-CN`, `JA`, `KO`, `MN` Монгол) downloadable from Google Fonts inside the app.
+- **Portable Windows app:** Self-contained win-x64 build (no `.NET Runtime` install needed) with 7 UI languages (`EN`, `VI`, `ZH-CN`, `RU`, `JA`, `KO`, `MN` Монгол).
 
 ## Compatibility
 
@@ -111,6 +111,14 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -FrameworkDependent
 # Run .NET test suite only
 dotnet test .\src\dotnet\AnyFontUnity.sln -c Release
 ```
+
+## Mongolian Unity Translation (Монгол)
+
+This fork adds full Mongolian Cyrillic support — including the Ө/ө and Ү/ү
+letters that sit outside the usual Cyrillic range — a Mongolian font pack,
+MN preview/filter chips, a Монгол UI locale, and a game-translation
+dictionary tool (`AnyFontUnity.Cli translate-mn "New Game"`).
+See [docs/MONGOLIAN.md](docs/MONGOLIAN.md) for the full guide.
 
 ## Translations
 

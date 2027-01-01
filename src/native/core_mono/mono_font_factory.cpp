@@ -671,6 +671,7 @@ bool VerifyAndWarmupSdfFontAsset(
         static constexpr uint32_t kWarmupProbes[] = {
             'A', 'a', '0',
             0x0410u, 0x0430u, // Cyrillic А, а
+            0x04E8u, 0x04AFu, // Mongolian Ө, ү
             0x0110u,          // Vietnamese Đ
             0x3042u,          // Hiragana あ
             0x4E00u,          // CJK 一

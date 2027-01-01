@@ -550,7 +550,9 @@
                                         <RadioButton GroupName="PreviewLang" Style="{StaticResource CompactChipRadioStyle}" Content="JA"
                                                      IsChecked="{Binding IsPreviewJa, Mode=OneWay}" Command="{Binding SetPreviewLanguageCommand}" CommandParameter="ja" Margin="0,0,3,0"/>
                                         <RadioButton GroupName="PreviewLang" Style="{StaticResource CompactChipRadioStyle}" Content="KO"
-                                                     IsChecked="{Binding IsPreviewKo, Mode=OneWay}" Command="{Binding SetPreviewLanguageCommand}" CommandParameter="ko" Margin="0"/>
+                                                     IsChecked="{Binding IsPreviewKo, Mode=OneWay}" Command="{Binding SetPreviewLanguageCommand}" CommandParameter="ko" Margin="0,0,3,0"/>
+                                        <RadioButton GroupName="PreviewLang" Style="{StaticResource CompactChipRadioStyle}" Content="MN"
+                                                     IsChecked="{Binding IsPreviewMn, Mode=OneWay}" Command="{Binding SetPreviewLanguageCommand}" CommandParameter="mn" Margin="0"/>
                                     </StackPanel>
                                 </WrapPanel>
                             </StackPanel>
@@ -1144,6 +1146,8 @@
                                              IsChecked="{Binding IsLangJa, Mode=OneWay}" Command="{Binding SetLangFilterCommand}" CommandParameter="ja"/>
                                 <RadioButton GroupName="LangFilter" Style="{StaticResource CompactChipRadioStyle}" Content="KO"
                                              IsChecked="{Binding IsLangKo, Mode=OneWay}" Command="{Binding SetLangFilterCommand}" CommandParameter="ko"/>
+                                <RadioButton GroupName="LangFilter" Style="{StaticResource CompactChipRadioStyle}" Content="MN"
+                                             IsChecked="{Binding IsLangMn, Mode=OneWay}" Command="{Binding SetLangFilterCommand}" CommandParameter="mn"/>
                             </WrapPanel>
                         </StackPanel>
 

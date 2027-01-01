@@ -288,12 +288,12 @@ public sealed class FontMatcherTests : IDisposable
     }
 
     [Fact]
-    public void FontPackService_DefinesEightBalancedInternationalPacks_WithValidHttpsUrls()
+    public void FontPackService_DefinesNineBalancedInternationalPacks_WithValidHttpsUrls()
     {
         var packService = new FontPackService();
         IReadOnlyList<FontPackDefinition> packs = packService.GetPacks();
 
-        Assert.Equal(8, packs.Count);
+        Assert.Equal(9, packs.Count);
         string[] expectedIds =
         [
             "latin-vn-ru",
@@ -303,7 +303,8 @@ public sealed class FontMatcherTests : IDisposable
             "handwritten-horror",
             "chinese",
             "japanese",
-            "korean"
+            "korean",
+            "mongolian"
         ];
         foreach (string id in expectedIds)
         {

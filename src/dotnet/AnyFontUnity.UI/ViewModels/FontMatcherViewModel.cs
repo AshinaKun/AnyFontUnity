@@ -293,7 +293,8 @@ public sealed class FontMatcherViewModel : ObservableObject
         ["zh-CN"] = "新游戏",
         ["ru"] = "Новая игра",
         ["ja"] = "ニューゲーム",
-        ["ko"] = "새 게임"
+        ["ko"] = "새 게임",
+        ["mn"] = "Шинэ тоглоом"
     };
 
     private readonly FontCacheStore _cacheStore;
@@ -568,6 +569,7 @@ public sealed class FontMatcherViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsLangRu));
                 OnPropertyChanged(nameof(IsLangJa));
                 OnPropertyChanged(nameof(IsLangKo));
+                OnPropertyChanged(nameof(IsLangMn));
                 SyncLibraryLanguageHighlights();
                 ApplyLibraryFilter();
             }
@@ -586,6 +588,7 @@ public sealed class FontMatcherViewModel : ObservableObject
     public bool IsLangRu => RequiredLanguageFilter.Equals("ru", StringComparison.OrdinalIgnoreCase);
     public bool IsLangJa => RequiredLanguageFilter.Equals("ja", StringComparison.OrdinalIgnoreCase);
     public bool IsLangKo => RequiredLanguageFilter.Equals("ko", StringComparison.OrdinalIgnoreCase);
+    public bool IsLangMn => RequiredLanguageFilter.Equals("mn", StringComparison.OrdinalIgnoreCase);
 
     public string PreviewLanguageCode => _previewLanguageCode;
     public bool IsPreviewEn => _previewLanguageCode.Equals("en", StringComparison.OrdinalIgnoreCase);
@@ -594,6 +597,7 @@ public sealed class FontMatcherViewModel : ObservableObject
     public bool IsPreviewRu => _previewLanguageCode.Equals("ru", StringComparison.OrdinalIgnoreCase);
     public bool IsPreviewJa => _previewLanguageCode.Equals("ja", StringComparison.OrdinalIgnoreCase);
     public bool IsPreviewKo => _previewLanguageCode.Equals("ko", StringComparison.OrdinalIgnoreCase);
+    public bool IsPreviewMn => _previewLanguageCode.Equals("mn", StringComparison.OrdinalIgnoreCase);
 
     public string OriginalPreviewText
     {
@@ -2058,6 +2062,7 @@ public sealed class FontMatcherViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPreviewRu));
         OnPropertyChanged(nameof(IsPreviewJa));
         OnPropertyChanged(nameof(IsPreviewKo));
+        OnPropertyChanged(nameof(IsPreviewMn));
     }
 
     private static string ResolveSampleLanguageCode(string? code)

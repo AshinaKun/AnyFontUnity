@@ -639,6 +639,7 @@ public static class FontCompatibilityValidator
         {
             "vi" => ['ă', 'đ', 'A', 'a'],
             "ru" => ['Д', 'б', 'A', 'a'],
+            "mn" => ['Ө', 'ү', 'Д', 'A'],
             "zh-cn" => ['新', '游', 'A', 'a'],
             "ja" => ['あ', 'ア', 'A', 'a'],
             "ko" => ['가', '한', 'A', 'a'],

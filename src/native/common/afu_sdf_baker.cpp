@@ -256,6 +256,11 @@ std::vector<int32_t> BuildTargetCodepoints() {
     for (int32_t c = 0x0400; c <= 0x045F; ++c) push(c);
     push(0x0490); push(0x0491);
 
+    // Mongolian Cyrillic: Ү/ү and Ө/ө (Cyrillic Extended) + tugrik sign ₮
+    push(0x04AE); push(0x04AF);
+    push(0x04E8); push(0x04E9);
+    push(0x20AE);
+
     // Common VN/CJK fullwidth quotes & punctuation
     for (int32_t c = 0x3000; c <= 0x3002; ++c) push(c);
     for (int32_t c = 0x3008; c <= 0x3011; ++c) push(c);
