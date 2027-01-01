@@ -1,0 +1,57 @@
+name: Build AnyFontUnity Mongolian (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mongolian-translation
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Show build environment
+        shell: pwsh
+        run: |
+          dotnet --list-sdks
+          cmake --version
+          Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName
+
+      - name: Build AnyFontUnity Mongolian
+        shell: pwsh
+        run: .\build-mongolian.ps1
+
+      - name: Upload Windows release ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyFontUnity-Mongolian-Windows
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-mongolian.log
+          if-no-files-found: ignore
+          retention-days: 14
