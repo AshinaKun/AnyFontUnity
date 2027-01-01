@@ -139,6 +139,9 @@ public sealed class TranslationEditorViewModel : ObservableObject
     public ICommand BatchTrimCommand { get; }
     public ICommand SmartTranslateCommand { get; }
     public ICommand LocalAiTranslateCommand { get; }
+    public ICommand ExportCopyCommand { get; }
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand RegexRulesCommand { get; }
 
     private string _gameInfo = "No game selected yet. Click One-Click Setup and pick the game .exe.";
     private string _gameExePath = string.Empty;
@@ -182,6 +185,9 @@ public sealed class TranslationEditorViewModel : ObservableObject
         BatchTrimCommand = new RelayCommand(BatchTrim);
         SmartTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync());
         LocalAiTranslateCommand = new RelayCommand(async () => await SmartTranslateAsync(useLocalAi: true));
+        ExportCopyCommand = new RelayCommand(ExportCopy);
+        CheckUpdatesCommand = new RelayCommand(async () => await CheckUpdatesAsync());
+        RegexRulesCommand = new RelayCommand(ApplyRegexRules);
         _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _autoSaveTimer.Tick += (_, _) =>
         {
@@ -458,6 +464,85 @@ public sealed class TranslationEditorViewModel : ObservableObject
         }
         RefreshSummary();
         Status = $"🧠 Smart Engine done: {done} translated, {review} tagged low-confidence for your review.";
+    }
+
+    /// <summary>Translator++/Ultra style: export a standalone translated
+    /// copy of the game folder (dictionary + patch files included).</summary>
+    private void ExportCopy()
+    {
+        string gameDir = !string.IsNullOrWhiteSpace(_gameExePath)
+            ? Path.GetDirectoryName(_gameExePath) ?? string.Empty : string.Empty;
+        if (string.IsNullOrWhiteSpace(gameDir) || !Directory.Exists(gameDir))
+        {
+            Status = "Pick the game first with One-Click Setup.";
+            return;
+        }
+        try
+        {
+            string dest = gameDir.TrimEnd('\\', '/') + "-Mongolian";
+            Status = $"Copying game to {dest} … (big games take a while)";
+            foreach (string file in Directory.EnumerateFiles(gameDir, "*", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(gameDir, file);
+                string target = Path.Combine(dest, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target, overwrite: true);
+            }
+            Save();
+            string afuDest = Path.Combine(dest, "AnyFontUnity");
+            Directory.CreateDirectory(afuDest);
+            if (File.Exists(FilePath))
+                File.Copy(FilePath, Path.Combine(afuDest, "translation-mn.csv"), overwrite: true);
+            Status = $"✅ Standalone Mongolian copy exported: {dest}";
+        }
+        catch (Exception ex) { Status = $"Export failed: {ex.Message}"; }
+    }
+
+    /// <summary>Ultra-style self-update check against GitHub Releases.</summary>
+    private async Task CheckUpdatesAsync()
+    {
+        try
+        {
+            using var http = new HttpClient();
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("AnyFontUnity-Mongolian");
+            string json = await http.GetStringAsync(
+                "https://api.github.com/repos/AshinaKun/AnyFontUnity/releases?per_page=1");
+            using JsonDocument doc = JsonDocument.Parse(json);
+            string tag = doc.RootElement[0].GetProperty("tag_name").GetString() ?? "?";
+            Status = $"Latest release: {tag}. Download: github.com/AshinaKun/AnyFontUnity/releases";
+        }
+        catch (Exception ex) { Status = $"Update check failed: {ex.Message}"; }
+    }
+
+    /// <summary>XUnity/Translator++ regex rules: reads regex-rules.txt
+    /// next to the dictionary (pattern=&gt;replacement per line) and
+    /// applies to all Mongolian cells.</summary>
+    private void ApplyRegexRules()
+    {
+        string dir = Path.GetDirectoryName(FilePath) ?? string.Empty;
+        string rulesPath = Path.Combine(dir, "regex-rules.txt");
+        if (!File.Exists(rulesPath))
+        {
+            File.WriteAllText(rulesPath,
+                "# pattern=>replacement (regex)\n# Example: \\bHP\\b=>Эрүүл мэнд\n");
+            Status = $"Created {rulesPath} — edit it, then click Regex rules again.";
+            return;
+        }
+        int changed = 0;
+        foreach (string line in File.ReadAllLines(rulesPath))
+        {
+            string trimmed = line.Trim();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#')) continue;
+            string[] parts = trimmed.Split("=>", 2);
+            if (parts.Length != 2) continue;
+            foreach (TranslationRowViewModel row in Rows)
+            {
+                string replaced = System.Text.RegularExpressions.Regex.Replace(
+                    row.Mongolian, parts[0].Trim(), parts[1].Trim());
+                if (replaced != row.Mongolian) { row.Mongolian = replaced; changed++; }
+            }
+        }
+        Status = $"Regex rules applied: {changed} cell(s) changed.";
     }
 
     private void BatchTrim()
