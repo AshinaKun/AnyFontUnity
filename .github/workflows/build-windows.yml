@@ -1,5 +1,11 @@
 name: Build AnyFontUnity Mongolian (Windows)
 
+# Builds the full Windows app on a GitHub-hosted Windows runner:
+# native x64/x86 DLLs, .NET build + tests, self-contained publish,
+# release ZIP and Inno Setup installer, then publishes a GitHub Release
+# with AnyFontUnity-Mongolian-Setup.exe for direct download.
+# Run it manually from the Actions tab, or push to the mongolian-translation branch.
+
 on:
   workflow_dispatch:
   push:
@@ -8,7 +14,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -24,6 +30,10 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
       - name: Show build environment
         shell: pwsh
         run: |
@@ -36,7 +46,7 @@ jobs:
         shell: pwsh
         run: .\build-mongolian.ps1
 
-      - name: Upload Windows release ZIP
+      - name: Upload Windows release
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -44,8 +54,27 @@ jobs:
           path: |
             dist/*.zip
             dist/*.sha256
+            dist/AnyFontUnity-Mongolian-Setup.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: success() && github.ref == 'refs/heads/mongolian-translation'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "mongolian-v1.0.${{ github.run_number }}"
+          $notes = @"
+          ## AnyFontUnity Mongolian
+
+          **Download and install:** AnyFontUnity-Mongolian-Setup.exe below, then run it. No programming, no .NET install needed.
+
+          Mongolian Unity game translation: Ө/Ү fonts, runtime text injection, 784-entry glossary, 112 pattern translations, translation editor, grammar validator + spellcheck (Монгол зөв бичих), name transliteration, hot-reload dictionary, F9 EN/MN toggle.
+
+          Portable alternative: the .zip file (unzip and run AnyFontUnity.exe).
+          "@
+          gh release create $tag dist/AnyFontUnity-Mongolian-Setup.exe dist/*.zip --title "AnyFontUnity Mongolian $tag" --notes $notes --target ${{ github.sha }}
 
       - name: Upload build log
         if: always()
