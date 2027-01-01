@@ -80,6 +80,12 @@ add_library(proxy_winhttp SHARED
 )
 set_target_properties(proxy_winhttp PROPERTIES OUTPUT_NAME "winhttp")
 target_link_libraries(proxy_winhttp PRIVATE afu_common)
+if(MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    # The x86 MASM thunks register no SEH handlers; assemble with /safeseh so
+    # the object is marked SAFESEH-compatible and winhttp.dll can link
+    # (otherwise LNK2026/LNK1281 on VS2022).
+    set_source_files_properties("${WINHTTP_THUNKS_ASM}" PROPERTIES COMPILE_OPTIONS "/safeseh")
+endif()
 if(MSVC)
     target_compile_options(proxy_winhttp PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4;/utf-8>)
 endif()
