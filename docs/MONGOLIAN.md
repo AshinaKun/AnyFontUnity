@@ -113,6 +113,24 @@ AnyFontUnity.Cli check-mn --dict translation-mn.csv --fix    # auto-correct
   Mongolian is what shows in-game.
 - Every built-in glossary entry is test-verified to pass the validator.
 
+### 7. Pattern translation, editor, spellcheck, transliteration, hot-reload
+- **Pattern translation**: dynamic strings match templates with
+  `{n}`/`{m}` (number) and `{s}` (any text) placeholders:
+  `Level {n}` -> `{n}-р түвшин`, `HP: {n}/{m}` -> `Эрүүл мэнд: {n}/{m}`.
+  112 built-in patterns (`docs/mongolian-patterns.csv`); rows with
+  placeholders in your own `translation-mn.csv` become patterns too.
+- **Translation editor**: new "Mongolian Translation" page in the app —
+  edit the dictionary, coverage %, inline grammar issues, one-click
+  fix, import `untranslated-mn.txt`, spellcheck.
+- **Full spellcheck**: `check-mn --spell` uses the dict-mn Hunspell
+  dictionary (621k stems, MPL-2.0 by Batmunkh Dorjgotov, embedded
+  compressed) with the suffix-stripping engine from Монгол зөв бичих.
+- **Name transliteration**: `AnyFontUnity.Cli translit-mn "John Smith"`
+  -> `Жон Смит`.
+- **Hot-reload + toggle**: editing `translation-mn.csv/json` while the
+  game runs reloads it within a second; **F9** toggles translation
+  on/off in-game for EN/MN comparison.
+
 ## How to translate a Unity game into Mongolian with this build
 
 1. Build on Windows (see below) and run `AnyFontUnity.exe`.

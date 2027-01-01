@@ -55,6 +55,7 @@ add_library(afu_common STATIC
     common/afu_translation.cpp
     common/afu_mongolian_glossary.inc
     common/afu_mongolian_common_errors.inc
+    common/afu_mongolian_patterns.inc
 )
 target_include_directories(afu_common PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/common"

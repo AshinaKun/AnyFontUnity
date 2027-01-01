@@ -158,4 +158,45 @@ public sealed class MongolianTranslationTests
                 $"{entry.Source} => {entry.Mongolian}: {string.Join("; ", issues.Select(i => i.Text + "->" + i.Suggestion))}");
         }
     }
+
+    [Fact]
+    public void PatternTranslation_TranslatesDynamicStrings()
+    {
+        var translator = MongolianGameTranslator.CreateWithBuiltInGlossary();
+        Assert.Equal("5-р түвшин", translator.Translate("Level 5").Mongolian);
+        Assert.Equal("Танд 128 зоос байна", translator.Translate("You have 128 coins").Mongolian);
+        Assert.Equal("Эрүүл мэнд: 45/100", translator.Translate("HP: 45/100").Mongolian);
+        Assert.Equal("3-аас 1", translator.Translate("1 of 3").Mongolian);
+        Assert.Equal("Жон нэгдлээ", translator.Translate("Жон joined").Mongolian);
+        Assert.True(translator.Translate("Level 12").Found);
+    }
+
+    [Fact]
+    public void PatternTranslation_UserPatternsWin()
+    {
+        var translator = new MongolianGameTranslator(
+            [new TranslationEntry("Level {n}", "Түвшин {n}")]);
+        Assert.Equal("Түвшин 7", translator.Translate("Level 7").Mongolian);
+    }
+
+    [Fact]
+    public void Transliterator_ConvertsEnglishNames()
+    {
+        Assert.Equal("Жон", MongolianTransliterator.Transliterate("John"));
+        Assert.Equal("Сара", MongolianTransliterator.Transliterate("Sarah"));
+        Assert.Equal("Майкл", MongolianTransliterator.Transliterate("Michael"));
+        Assert.Equal("Жон Смит", MongolianTransliterator.Transliterate("John Smith"));
+    }
+
+    [Fact]
+    public void SpellChecker_RecognisesMongolianForms()
+    {
+        MongolianSpellChecker checker = MongolianSpellChecker.Shared;
+        Assert.True(checker.StemCount > 600_000);
+        Assert.True(checker.IsCorrect("тоглоом"));
+        Assert.True(checker.IsCorrect("Шинэ"));
+        Assert.True(checker.IsCorrect("тохиргоо"));
+        Assert.False(checker.IsCorrect("тоглооммм"));
+        Assert.Contains("алдаатайй", checker.FindUnknownWords("Шинэ алдаатайй тоглоом"));
+    }
 }

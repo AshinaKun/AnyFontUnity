@@ -42,6 +42,7 @@ internal static class Program
             "apply" => RunApply(args[1..]),
             "translate-mn" => RunTranslateMn(args[1..]),
             "check-mn" => RunCheckMn(args[1..]),
+            "translit-mn" => RunTranslitMn(args[1..]),
             _ => PrintUsageAndFail()
         };
     }
@@ -875,6 +876,7 @@ internal static class Program
     {
         bool fix = false;
         bool capitalization = false;
+        bool spell = false;
         string? dictPath = null;
         var texts = new List<string>();
 
@@ -888,6 +890,9 @@ internal static class Program
                     break;
                 case "--capitalization":
                     capitalization = true;
+                    break;
+                case "--spell":
+                    spell = true;
                     break;
                 case "--dict":
                     if (i + 1 >= args.Length) { Console.Error.WriteLine("Error: --dict requires a .csv path."); return 1; }
@@ -909,6 +914,15 @@ internal static class Program
             foreach (TranslationEntry entry in translator.Entries.OrderBy(e => e.Source, StringComparer.OrdinalIgnoreCase))
             {
                 IReadOnlyList<GrammarIssue> issues = MongolianGrammarValidator.Check(entry.Mongolian, capitalization);
+                if (spell)
+                {
+                    foreach (string unknown in MongolianSpellChecker.Shared.FindUnknownWords(entry.Mongolian))
+                    {
+                        totalIssues++;
+                        Console.WriteLine($"{entry.Source} => {entry.Mongolian}");
+                        Console.WriteLine($"  [spelling] unknown word '{unknown}'");
+                    }
+                }
                 foreach (GrammarIssue issue in issues)
                 {
                     totalIssues++;
@@ -940,6 +954,14 @@ internal static class Program
         {
             IReadOnlyList<GrammarIssue> issues = MongolianGrammarValidator.Check(text, capitalization);
             totalIssues += issues.Count;
+            if (spell && !fix)
+            {
+                foreach (string unknown in MongolianSpellChecker.Shared.FindUnknownWords(text))
+                {
+                    totalIssues++;
+                    Console.WriteLine($"  [spelling] unknown word '{unknown}'");
+                }
+            }
             if (fix)
             {
                 Console.WriteLine(MongolianGrammarValidator.Fix(text, capitalization));
@@ -961,6 +983,22 @@ internal static class Program
         return fix || totalIssues == 0 ? 0 : 2;
     }
 
+
+    /// <summary>English name -> Mongolian Cyrillic: translit-mn "John Smith"</summary>
+    private static int RunTranslitMn(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            Console.Error.WriteLine("Error: provide a name, e.g. translit-mn \"John Smith\"");
+            return 1;
+        }
+        foreach (string name in args)
+        {
+            Console.WriteLine($"{name} -> {MongolianTransliterator.Transliterate(name)}");
+        }
+        return 0;
+    }
+
     private static void PrintUsage()
     {
         Console.WriteLine("AnyFontUnity CLI (M4.1 Detector + M4.2 Static Extractor + M4.3 Runtime Probe)");
@@ -977,6 +1015,7 @@ internal static class Program
         Console.WriteLine("  AnyFontUnity.Cli translate-mn --file <strings.txt> [--dict <dictionary.csv|.json>] [--out <translated.txt>]");
         Console.WriteLine("  AnyFontUnity.Cli translate-mn --export-glossary <glossary.csv|.json>");
         Console.WriteLine("  AnyFontUnity.Cli check-mn \"Mongolian text\" [--fix] [--capitalization]");
-        Console.WriteLine("  AnyFontUnity.Cli check-mn --dict <translation-mn.csv> [--fix]");
+        Console.WriteLine("  AnyFontUnity.Cli check-mn --dict <translation-mn.csv> [--fix] [--spell]");
+        Console.WriteLine("  AnyFontUnity.Cli translit-mn \"John Smith\"");
     }
 }

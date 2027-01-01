@@ -1,0 +1,113 @@
+source,mongolian,context
+Level {n},{n}-р түвшин,pattern
+Level {n} complete,{n}-р түвшин дууслаа,pattern
+Level {n} completed,{n}-р түвшин дууслаа,pattern
+Stage {n},{n}-р шат,pattern
+Chapter {n},{n}-р бүлэг,pattern
+Round {n},{n}-р үе,pattern
+Wave {n},{n}-р давалгаа,pattern
+Day {n},{n}-р өдөр,pattern
+HP: {n}/{m},Эрүүл мэнд: {n}/{m},pattern
+HP {n}/{m},Эрүүл мэнд {n}/{m},pattern
+Health: {n}/{m},Эрүүл мэнд: {n}/{m},pattern
+MP: {n}/{m},Ид шид: {n}/{m},pattern
+XP: {n}/{m},Туршлага: {n}/{m},pattern
+EXP: {n}/{m},Туршлага: {n}/{m},pattern
+Score: {n},Оноо: {n},pattern
+Score {n},Оноо {n},pattern
+Coins: {n},Зоос: {n},pattern
+Gold: {n},Алт: {n},pattern
+Gems: {n},Эрдэнэ: {n},pattern
+You have {n} coins,Танд {n} зоос байна,pattern
+You have {n} gold,Танд {n} алт байна,pattern
+You got {n} coins,Та {n} зоос авлаа,pattern
+You received {n} gold,Та {n} алт авлаа,pattern
++{n} XP,+{n} туршлага,pattern
++{n} EXP,+{n} туршлага,pattern
++{n} coins,+{n} зоос,pattern
++{n} gold,+{n} алт,pattern
+{n} coins,{n} зоос,pattern
+{n} gold,{n} алт,pattern
+{n} gems,{n} эрдэнэ,pattern
+{n} points,{n} оноо,pattern
+{n} XP,{n} туршлага,pattern
+{n} damage,{n} хохирол,pattern
+Damage: {n},Хохирол: {n},pattern
+Attack: {n},Довтолгоо: {n},pattern
+Defense: {n},Хамгаалалт: {n},pattern
+Speed: {n},Хурд: {n},pattern
+Time: {n},Хугацаа: {n},pattern
+Time left: {n},Үлдсэн хугацаа: {n},pattern
+{n} seconds,{n} секунд,pattern
+{n} minutes,{n} минут,pattern
+{n} hours,{n} цаг,pattern
+{n} days,{n} өдөр,pattern
+{n} players,{n} тоглогч,pattern
+{n} enemies,{n} дайсан,pattern
+{n} items,{n} зүйл,pattern
+{n} left,{n} үлдлээ,pattern
+{n} remaining,{n} үлдлээ,pattern
+{n}/{m},{n}/{m},pattern
+{n}%,{n}%,pattern
+Loading {n}%,Ачаалж байна {n}%,pattern
+Progress: {n}%,Явц: {n}%,pattern
+Player {n},{n}-р тоглогч,pattern
+{s} joined,{s} нэгдлээ,pattern
+{s} joined the game,{s} тоглоомд нэгдлээ,pattern
+{s} left the game,{s} тоглоомоос гарлаа,pattern
+{s} died,{s} үхлээ,pattern
+{s} wins,{s} яллаа,pattern
+{s} wins!,{s} яллаа!,pattern
+Winner: {s},Ялагч: {s},pattern
+Quest: {s},Даалгавар: {s},pattern
+New quest: {s},Шинэ даалгавар: {s},pattern
+Quest complete: {s},Даалгавар дууслаа: {s},pattern
+You found {s},Та {s} оллоо,pattern
+You received {s},Та {s} авлаа,pattern
+Unlocked: {s},Нээгдлээ: {s},pattern
+Achievement unlocked: {s},Амжилт нээгдлээ: {s},pattern
+Are you sure you want to delete {s}?,{s}-г устгахдаа итгэлтэй байна уу?,pattern
+Delete {s}?,{s}-г устгах уу?,pattern
+Save slot {n},{n}-р хадгалалт,pattern
+Slot {n},{n}-р үүр,pattern
+Version {s},Хувилбар {s},pattern
+v{s},v{s},pattern
+{n} x {s},{n} x {s},pattern
+x{n},x{n},pattern
+{s} x{n},{s} x{n},pattern
+Floor {n},{n}-р давхар,pattern
+Room {n},{n}-р өрөө,pattern
+World {n},{n}-р ертөнц,pattern
+Mission {n},{n}-р даалгавар,pattern
+Quest {n},{n}-р даалгавар,pattern
+Part {n},{n}-р хэсэг,pattern
+Episode {n},{n}-р анги,pattern
+Season {n},{n}-р улирал,pattern
+Rank {n},{n}-р байр,pattern
+#{n},#{n},pattern
+Top {n},Шилдэг {n},pattern
+{n} kills,{n} алалт,pattern
+Kills: {n},Алалт: {n},pattern
+Deaths: {n},Үхэл: {n},pattern
+Wins: {n},Ялалт: {n},pattern
+Losses: {n},Ялагдал: {n},pattern
+Combo x{n},Хослол x{n},pattern
+{n} combo,{n} хослол,pattern
+Critical hit! {n},Хүчтэй цохилт! {n},pattern
+-{n} HP,-{n} эрүүл мэнд,pattern
++{n} HP,+{n} эрүүл мэнд,pattern
+Heal {n},{n} эдгээх,pattern
+Cost: {n},Үнэ: {n},pattern
+Price: {n},Үнэ: {n},pattern
+Buy for {n}?,{n}-ээр авах уу?,pattern
+Sell for {n}?,{n}-ээр зарах уу?,pattern
+Not enough {s},{s} хүрэлцэхгүй байна,pattern
+{s} is locked,{s} түгжигдсэн байна,pattern
+{s} is required,{s} шаардлагатай,pattern
+Requires level {n},{n}-р түвшин шаардлагатай,pattern
+Unlock at level {n},{n}-р түвшинд нээгдэнэ,pattern
+Press {s},{s} дарна уу,pattern
+Press {s} to continue,Үргэлжлүүлэхийн тулд {s} дарна уу,pattern
+{n} of {m},{m}-аас {n},pattern
+Page {n} of {m},{m} хуудасны {n}-р нь,pattern
+{n} / {m},{n} / {m},pattern

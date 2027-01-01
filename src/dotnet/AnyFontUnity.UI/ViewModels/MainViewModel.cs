@@ -25,7 +25,8 @@ public enum AppPage
     Matcher = 2,
     Textures = 3,
     Guide = 4,
-    Settings = 5
+    Settings = 5,
+    Translation = 6
 }
 
 public sealed class MainViewModel : ObservableObject
@@ -186,6 +187,7 @@ public sealed class MainViewModel : ObservableObject
     public FontMatcherViewModel FontMatcherVm { get; }
     public TextureReplacerViewModel TextureReplacerVm { get; }
     public SettingsViewModel SettingsVm { get; }
+    public TranslationEditorViewModel TranslationEditorVm { get; } = new();
     public ToastService ToastService { get; }
     public ObservableCollection<ToastMessage> Toasts => ToastService.Toasts;
 
@@ -259,6 +261,12 @@ public sealed class MainViewModel : ObservableObject
     {
         get => ActivePage == AppPage.Settings;
         set { if (value) ActivePage = AppPage.Settings; }
+    }
+
+    public bool IsTranslationActive
+    {
+        get => ActivePage == AppPage.Translation;
+        set { if (value) ActivePage = AppPage.Translation; }
     }
 
     public bool IsDragOver
@@ -866,6 +874,7 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsTexturesActive));
         OnPropertyChanged(nameof(IsGuideActive));
         OnPropertyChanged(nameof(IsSettingsActive));
+        OnPropertyChanged(nameof(IsTranslationActive));
         OnPropertyChanged(nameof(SelectedGameBannerText));
         OnPropertyChanged(nameof(HasAvailableUpdate));
         OnPropertyChanged(nameof(TitleBarUpdateButtonText));

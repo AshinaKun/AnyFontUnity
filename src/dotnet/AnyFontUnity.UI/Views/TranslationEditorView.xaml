@@ -1,0 +1,78 @@
+<UserControl x:Class="AnyFontUnity.UI.Views.TranslationEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AnyFontUnity.UI.Localization">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{Binding [Nav.Translation], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="{Binding [Editor.Subheader], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                       FontSize="13"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       Margin="0,4,0,12"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+            <Button Content="{Binding [Editor.Open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding OpenCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.Save], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding SaveCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.LoadGlossary], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding LoadGlossaryCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.ImportUntranslated], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding ImportUntranslatedCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.FixAll], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding FixAllCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.Spellcheck], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding CheckSpellingCommand}" Margin="0,0,8,6" Padding="12,6"/>
+            <Button Content="{Binding [Editor.AddRow], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
+                    Command="{Binding AddRowCommand}" Margin="0,0,16,6" Padding="12,6"/>
+            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                     Width="220" Margin="0,0,8,6" Padding="8,5"
+                     ToolTip="Search / Хайх"/>
+            <TextBlock Text="{Binding CoverageText}"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Margin="0,0,0,6"/>
+        </WrapPanel>
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding FilteredRows}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="True"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  RowHeaderWidth="0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Source (English)"
+                                    Binding="{Binding Source, UpdateSourceTrigger=PropertyChanged}"
+                                    Width="2*"/>
+                <DataGridTextColumn Header="Монгол"
+                                    Binding="{Binding Mongolian, UpdateSourceTrigger=PropertyChanged}"
+                                    Width="2*"/>
+                <DataGridTextColumn Header="Grammar / Дүрэм"
+                                    Binding="{Binding Issue}"
+                                    IsReadOnly="True"
+                                    Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="3"
+                   Text="{Binding Status}"
+                   Foreground="{DynamicResource TextMutedBrush}"
+                   Margin="0,10,0,0"
+                   TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

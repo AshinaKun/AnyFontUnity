@@ -558,6 +558,15 @@
     "Toast.TextureSelectFirst": "拖放 .png 前请先在左侧列表中选择一项图片。",
     "Toast.TextureReloaded": "已从磁盘重新加载“{0}”。",
     "Toast.TextureReset": "已清除“{0}”的所有图片映射。",
-    "Toast.PatchAppliedTexturesSuccess": "已为“{0}”应用图片补丁（{1}，{2} 张贴图）。"
+    "Toast.PatchAppliedTexturesSuccess": "已为“{0}”应用图片补丁（{1}，{2} 张贴图）。",
+    "Nav.Translation": "Mongolian Translation",
+    "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
+    "Editor.Open": "Open CSV",
+    "Editor.Save": "Save",
+    "Editor.LoadGlossary": "Built-in glossary",
+    "Editor.ImportUntranslated": "Import untranslated",
+    "Editor.FixAll": "Fix grammar",
+    "Editor.Spellcheck": "Spellcheck",
+    "Editor.AddRow": "+ Row"
   }
 }

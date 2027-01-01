@@ -4,6 +4,8 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace afu {
 
@@ -40,6 +42,9 @@ public:
 
 private:
     void AddEntry(const std::string& source, const std::string& target);
+    bool TryPatternTranslate(const std::string& core, std::string& out) const;
+    void MaybeHotReload();
+    void ReloadUserDictionaries();
     int LoadCsvFile(const std::wstring& path);
     int LoadJsonFile(const std::wstring& path);
     void MaybeCollectUntranslated(const std::string& utf8Text);
@@ -49,6 +54,14 @@ private:
     Logger* logger_ = nullptr;
     std::wstring untranslatedPathW_;
     std::unordered_map<std::string, std::string> entries_;
+    // Pattern entries: source with {n}/{m}/{s} placeholders -> target.
+    std::vector<std::pair<std::string, std::string>> patterns_;
+    std::wstring gameDirW_;
+    bool collectUntranslatedSetting_ = false;
+    bool toggledOff_ = false;
+    unsigned long long lastReloadCheckTick_ = 0;
+    unsigned long long csvWriteTime_ = 0;
+    unsigned long long jsonWriteTime_ = 0;
     std::mutex collectMutex_;
     std::unordered_set<std::string> collected_;
 };

@@ -109,6 +109,15 @@ public sealed class MongolianGameTranslator
                 ValidatePlaceholders(trimmed, entry.Mongolian));
         }
 
+        // Pattern entries (user patterns win over built-in patterns).
+        string? patterned = MongolianPatternTranslator.TryTranslate(
+            trimmed, _entries.Values.Where(e => MongolianPatternTranslator.IsPattern(e.Source)))
+            ?? MongolianPatternTranslator.TryTranslate(trimmed, MongolianPatternTranslator.BuiltInPatterns);
+        if (patterned is not null)
+        {
+            return new TranslationResult(source, patterned, true, []);
+        }
+
         return new TranslationResult(source, source, false, []);
     }
 

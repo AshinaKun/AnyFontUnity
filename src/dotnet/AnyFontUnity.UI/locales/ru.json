@@ -558,6 +558,15 @@
     "Toast.TextureSelectFirst": "Сначала выберите картинку в списке слева, затем перетащите .png.",
     "Toast.TextureReloaded": "Файл «{0}» перечитан с диска.",
     "Toast.TextureReset": "Назначенные изображения для «{0}» сброшены.",
-    "Toast.PatchAppliedTexturesSuccess": "Патч изображений применён к «{0}» ({1}, текстур: {2})."
+    "Toast.PatchAppliedTexturesSuccess": "Патч изображений применён к «{0}» ({1}, текстур: {2}).",
+    "Nav.Translation": "Mongolian Translation",
+    "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
+    "Editor.Open": "Open CSV",
+    "Editor.Save": "Save",
+    "Editor.LoadGlossary": "Built-in glossary",
+    "Editor.ImportUntranslated": "Import untranslated",
+    "Editor.FixAll": "Fix grammar",
+    "Editor.Spellcheck": "Spellcheck",
+    "Editor.AddRow": "+ Row"
   }
 }

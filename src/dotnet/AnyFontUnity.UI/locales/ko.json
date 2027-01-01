@@ -558,6 +558,15 @@
     "Toast.TextureSelectFirst": ".png를 놓기 전에 왼쪽 목록에서 이미지를 먼저 선택하세요.",
     "Toast.TextureReloaded": "디스크에서 \"{0}\"을(를) 다시 불러왔습니다.",
     "Toast.TextureReset": "\"{0}\"의 이미지 매핑을 초기화했습니다.",
-    "Toast.PatchAppliedTexturesSuccess": "\"{0}\"에 이미지 패치를 적용했습니다 ({1}, {2}개)."
+    "Toast.PatchAppliedTexturesSuccess": "\"{0}\"에 이미지 패치를 적용했습니다 ({1}, {2}개).",
+    "Nav.Translation": "Mongolian Translation",
+    "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
+    "Editor.Open": "Open CSV",
+    "Editor.Save": "Save",
+    "Editor.LoadGlossary": "Built-in glossary",
+    "Editor.ImportUntranslated": "Import untranslated",
+    "Editor.FixAll": "Fix grammar",
+    "Editor.Spellcheck": "Spellcheck",
+    "Editor.AddRow": "+ Row"
   }
 }

@@ -558,6 +558,15 @@
     "Toast.TextureSelectFirst": ".png をドロップする前に左側のリストから画像を選択してください。",
     "Toast.TextureReloaded": "「{0}」を再読み込みしました。",
     "Toast.TextureReset": "「{0}」の画像設定をクリアしました。",
-    "Toast.PatchAppliedTexturesSuccess": "「{0}」に画像パッチを適用しました ({1}, {2} 枚)。"
+    "Toast.PatchAppliedTexturesSuccess": "「{0}」に画像パッチを適用しました ({1}, {2} 枚)。",
+    "Nav.Translation": "Mongolian Translation",
+    "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
+    "Editor.Open": "Open CSV",
+    "Editor.Save": "Save",
+    "Editor.LoadGlossary": "Built-in glossary",
+    "Editor.ImportUntranslated": "Import untranslated",
+    "Editor.FixAll": "Fix grammar",
+    "Editor.Spellcheck": "Spellcheck",
+    "Editor.AddRow": "+ Row"
   }
 }

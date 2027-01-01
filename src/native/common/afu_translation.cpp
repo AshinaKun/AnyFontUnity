@@ -319,6 +319,129 @@ std::string AutoFixCommonErrors(const std::string& text) {
     return out;
 }
 
+
+// ---- Pattern translation -------------------------------------------------
+// Source placeholders: {n}/{m} number, {s} any text, {0}/{1} numbered.
+// Target reuses placeholders in any order. Manual matcher (no regex):
+// literals match ASCII case-insensitively, {s} backtracks greedily.
+struct PatternEntry {
+    const char* source;
+    const char* mongolian;
+};
+constexpr PatternEntry kBuiltInPatterns[] = {
+#include "afu_mongolian_patterns.inc"
+};
+
+bool IsPatternSource(const std::string& s) {
+    return s.find("{n}") != std::string::npos || s.find("{m}") != std::string::npos ||
+           s.find("{s}") != std::string::npos || s.find("{0}") != std::string::npos ||
+           s.find("{1}") != std::string::npos;
+}
+
+struct PatternToken {
+    bool placeholder;
+    std::string text; // literal, or placeholder name
+};
+
+std::vector<PatternToken> TokenizePattern(const std::string& pattern) {
+    std::vector<PatternToken> tokens;
+    size_t i = 0;
+    while (i < pattern.size()) {
+        size_t open = pattern.find('{', i);
+        if (open == std::string::npos) {
+            tokens.push_back({false, pattern.substr(i)});
+            break;
+        }
+        size_t close = pattern.find('}', open);
+        if (close == std::string::npos || close - open > 3) {
+            tokens.push_back({false, pattern.substr(i)});
+            break;
+        }
+        if (open > i) tokens.push_back({false, pattern.substr(i, open - i)});
+        tokens.push_back({true, pattern.substr(open + 1, close - open - 1)});
+        i = close + 1;
+    }
+    return tokens;
+}
+
+bool MatchLiteralAt(const std::string& text, size_t pos, const std::string& literal) {
+    if (pos + literal.size() > text.size()) return false;
+    for (size_t i = 0; i < literal.size(); ++i) {
+        char a = text[pos + i], b = literal[i];
+        if (a >= 'A' && a <= 'Z') a = static_cast<char>(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'Z') b = static_cast<char>(b - 'A' + 'a');
+        if (a != b) return false;
+    }
+    return true;
+}
+
+bool MatchTokens(const std::vector<PatternToken>& tokens, size_t ti,
+                 const std::string& text, size_t pos,
+                 std::unordered_map<std::string, std::string>& values,
+                 int placeholderIndex) {
+    if (ti >= tokens.size()) return pos == text.size();
+    const PatternToken& tok = tokens[ti];
+    if (!tok.placeholder) {
+        return MatchLiteralAt(text, pos, tok.text) &&
+               MatchTokens(tokens, ti + 1, text, pos + tok.text.size(), values, placeholderIndex);
+    }
+    bool numeric = tok.text == "n" || tok.text == "m";
+    size_t start = pos;
+    if (numeric) {
+        if (pos < text.size() && text[pos] == '-') ++pos;
+        size_t digits = pos;
+        while (pos < text.size() &&
+               (std::isdigit(static_cast<unsigned char>(text[pos])) ||
+                text[pos] == '.' || text[pos] == ',')) {
+            ++pos;
+        }
+        if (pos == digits) return false;
+        values[tok.text] = text.substr(start, pos - start);
+        values[std::to_string(placeholderIndex)] = values[tok.text];
+        return MatchTokens(tokens, ti + 1, text, pos, values, placeholderIndex + 1);
+    }
+    // {s}: try longest first, backtrack.
+    for (size_t end = text.size(); end > pos; --end) {
+        values[tok.text] = text.substr(pos, end - pos);
+        values[std::to_string(placeholderIndex)] = values[tok.text];
+        if (MatchTokens(tokens, ti + 1, text, end, values, placeholderIndex + 1)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string SubstitutePattern(const std::string& target,
+                              const std::unordered_map<std::string, std::string>& values) {
+    std::string out;
+    size_t i = 0;
+    while (i < target.size()) {
+        size_t open = target.find('{', i);
+        if (open == std::string::npos) {
+            out += target.substr(i);
+            break;
+        }
+        size_t close = target.find('}', open);
+        if (close == std::string::npos || close - open > 3) {
+            out += target.substr(i);
+            break;
+        }
+        out += target.substr(i, open - i);
+        std::string name = target.substr(open + 1, close - open - 1);
+        auto it = values.find(name);
+        out += (it != values.end()) ? it->second : target.substr(open, close - open + 1);
+        i = close + 1;
+    }
+    return out;
+}
+
+unsigned long long FileWriteTime(const std::wstring& path) {
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) return 0;
+    return (static_cast<unsigned long long>(data.ftLastWriteTime.dwHighDateTime) << 32) |
+           data.ftLastWriteTime.dwLowDateTime;
+}
+
 } // namespace
 
 std::string TranslationDictionary::NormalizeKey(const std::string& utf8Text) {
@@ -349,7 +472,59 @@ void TranslationDictionary::AddEntry(const std::string& source, const std::strin
     if (key.empty() || value.empty()) {
         return;
     }
+    if (IsPatternSource(source)) {
+        for (auto& existing : patterns_) {
+            if (NormalizeKey(existing.first) == key) {
+                existing.second = value;
+                return;
+            }
+        }
+        patterns_.push_back({Trim(source), value});
+        return;
+    }
     entries_[key] = value;
+}
+
+bool TranslationDictionary::TryPatternTranslate(const std::string& core, std::string& out) const {
+    std::string trimmed = Trim(core);
+    for (const auto& pattern : patterns_) {
+        auto tokens = TokenizePattern(pattern.first);
+        std::unordered_map<std::string, std::string> values;
+        if (MatchTokens(tokens, 0, trimmed, 0, values, 0)) {
+            out = SubstitutePattern(pattern.second, values);
+            return true;
+        }
+    }
+    return false;
+}
+
+void TranslationDictionary::ReloadUserDictionaries() {
+    entries_.clear();
+    patterns_.clear();
+    for (const auto& e : kBuiltInGlossary) AddEntry(e.source, e.mongolian);
+    for (const auto& e : kBuiltInPatterns) AddEntry(e.source, e.mongolian);
+    std::wstring base = gameDirW_ + L"\\" + kGameSubdirNameW + L"\\";
+    LoadCsvFile(base + L"translation-mn.csv");
+    LoadJsonFile(base + L"translation-mn.json");
+    csvWriteTime_ = FileWriteTime(base + L"translation-mn.csv");
+    jsonWriteTime_ = FileWriteTime(base + L"translation-mn.json");
+    if (logger_) {
+        logger_->Info("TRANSLATE_MN", "Dictionary hot-reloaded: " +
+                      std::to_string(entries_.size()) + " entries, " +
+                      std::to_string(patterns_.size()) + " patterns.");
+    }
+}
+
+void TranslationDictionary::MaybeHotReload() {
+    unsigned long long now = GetTickCount64();
+    if (now - lastReloadCheckTick_ < 1000) return;
+    lastReloadCheckTick_ = now;
+    std::wstring base = gameDirW_ + L"\\" + kGameSubdirNameW + L"\\";
+    unsigned long long csvTime = FileWriteTime(base + L"translation-mn.csv");
+    unsigned long long jsonTime = FileWriteTime(base + L"translation-mn.json");
+    if (csvTime != csvWriteTime_ || jsonTime != jsonWriteTime_) {
+        ReloadUserDictionaries();
+    }
 }
 
 int TranslationDictionary::LoadCsvFile(const std::wstring& path) {
@@ -425,7 +600,13 @@ void TranslationDictionary::Initialize(const std::wstring& gameDirW, bool enable
         return;
     }
 
+    gameDirW_ = gameDirW;
+    collectUntranslatedSetting_ = collectUntranslated;
+    patterns_.clear();
     for (const auto& e : kBuiltInGlossary) {
+        AddEntry(e.source, e.mongolian);
+    }
+    for (const auto& e : kBuiltInPatterns) {
         AddEntry(e.source, e.mongolian);
     }
     size_t builtIn = entries_.size();
@@ -435,6 +616,8 @@ void TranslationDictionary::Initialize(const std::wstring& gameDirW, bool enable
 
     int csvCount = LoadCsvFile(base + L"translation-mn.csv");
     int jsonCount = LoadJsonFile(base + L"translation-mn.json");
+    csvWriteTime_ = FileWriteTime(base + L"translation-mn.csv");
+    jsonWriteTime_ = FileWriteTime(base + L"translation-mn.json");
 
     if (logger_) {
         logger_->Info(
@@ -451,17 +634,36 @@ bool TranslationDictionary::Translate(const std::string& utf8Text, std::string& 
     if (!enabled_ || utf8Text.empty()) {
         return false;
     }
+    // F9 toggles Mongolian translation on/off in-game (EN <-> MN compare).
+    static bool f9WasDown = false;
+    bool f9Down = (GetAsyncKeyState(VK_F9) & 0x8000) != 0;
+    if (f9Down && !f9WasDown) {
+        toggledOff_ = !toggledOff_;
+        if (logger_) {
+            logger_->Info("TRANSLATE_MN", toggledOff_
+                ? "Translation toggled OFF (F9)."
+                : "Translation toggled ON (F9).");
+        }
+    }
+    f9WasDown = f9Down;
+    if (toggledOff_) {
+        return false;
+    }
+    MaybeHotReload();
     std::string prefix, core, suffix;
     SplitRichTextWrapper(utf8Text, prefix, core, suffix);
     if (!LooksTranslatable(core)) {
         return false;
     }
     auto it = entries_.find(NormalizeKey(core));
-    if (it == entries_.end()) {
+    std::string translated;
+    if (it != entries_.end()) {
+        translated = it->second;
+    } else if (!TryPatternTranslate(core, translated)) {
         MaybeCollectUntranslated(Trim(core));
         return false;
     }
-    std::string result = prefix + it->second + suffix;
+    std::string result = prefix + translated + suffix;
     if (result == utf8Text) {
         return false;
     }

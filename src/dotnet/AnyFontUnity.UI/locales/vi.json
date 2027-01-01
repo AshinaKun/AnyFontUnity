@@ -558,6 +558,15 @@
     "Toast.TextureSelectFirst": "Hãy chọn một ảnh trong danh sách bên trái trước khi thả file .png.",
     "Toast.TextureReloaded": "Đã nạp lại \"{0}\" từ đĩa.",
     "Toast.TextureReset": "Đã xóa toàn bộ ảnh thay thế của \"{0}\".",
-    "Toast.PatchAppliedTexturesSuccess": "Đã áp dụng patch ảnh cho \"{0}\" ({1}, {2} ảnh)."
+    "Toast.PatchAppliedTexturesSuccess": "Đã áp dụng patch ảnh cho \"{0}\" ({1}, {2} ảnh).",
+    "Nav.Translation": "Mongolian Translation",
+    "Editor.Subheader": "Edit translation-mn.csv, grammar-check with Mongol zuv bichih rules, import untranslated strings from a game. Saved dictionaries hot-reload in the running game; press F9 in-game to toggle EN/MN.",
+    "Editor.Open": "Open CSV",
+    "Editor.Save": "Save",
+    "Editor.LoadGlossary": "Built-in glossary",
+    "Editor.ImportUntranslated": "Import untranslated",
+    "Editor.FixAll": "Fix grammar",
+    "Editor.Spellcheck": "Spellcheck",
+    "Editor.AddRow": "+ Row"
   }
 }

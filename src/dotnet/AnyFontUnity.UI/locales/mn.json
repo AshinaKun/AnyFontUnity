@@ -524,6 +524,15 @@
     "Toast.TextureSelectFirst": "Select an image in the list before dropping a .png.",
     "Toast.TextureReloaded": "Reloaded \"{0}\" from disk.",
     "Toast.TextureReset": "Cleared image mappings for \"{0}\".",
-    "Toast.PatchAppliedTexturesSuccess": "Applied image patch to \"{0}\" ({1}, {2} texture(s))."
+    "Toast.PatchAppliedTexturesSuccess": "Applied image patch to \"{0}\" ({1}, {2} texture(s)).",
+    "Nav.Translation": "Монгол орчуулга",
+    "Editor.Subheader": "translation-mn.csv-г засварлаж, Монгол зөв бичих дүрмээр шалгаж, тоглоомоос орчуулагдаагүй мөрүүдийг оруулна. Хадгалсан толь тоглоомд шууд шинэчлэгдэнэ; F9 дарж EN/MN сэлгэнэ.",
+    "Editor.Open": "CSV нээх",
+    "Editor.Save": "Хадгалах",
+    "Editor.LoadGlossary": "Бэлэн толь",
+    "Editor.ImportUntranslated": "Орчуулагдаагүйг оруулах",
+    "Editor.FixAll": "Дүрэм засах",
+    "Editor.Spellcheck": "Зөв бичих шалгах",
+    "Editor.AddRow": "+ Мөр"
   }
 }

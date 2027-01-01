@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\classdata.tpk" LogicalName="AnyFontUnity.Core.Resources.classdata.tpk" />
+    <EmbeddedResource Include="Translation\dict\mn_MN.dic.gz.b64" LogicalName="AnyFontUnity.Core.Translation.dict.mn_MN.dic.gz.b64" />
+    <EmbeddedResource Include="Translation\dict\mn_MN.aff.gz.b64" LogicalName="AnyFontUnity.Core.Translation.dict.mn_MN.aff.gz.b64" />
   </ItemGroup>
 
   <ItemGroup>
